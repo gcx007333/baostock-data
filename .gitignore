@@ -1,0 +1,6 @@
+data/cache
+data/database
+results/
+.yaml
+__pycache__/
+tests/

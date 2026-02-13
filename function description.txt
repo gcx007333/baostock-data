@@ -1,0 +1,32 @@
+需要一个python项目用来下载baostock股票相关数据。
+
+整体需求如下
+
+项目文件夹 Baostock-data
+数据库(SQLlite)  Baostock-data\data\database\BaoStockData.db
+项目代码 Baostock-data\src
+下载数据 src\data\data_downloader.py
+下载数据 src\data\database.py
+日志 src\utils\logger.py
+日志文件 Baostock-data\results\logs\logs.log
+配置文件存放  Baostock-data\results\configs\
+执行文件存放 src\scripts\
+
+需要可以被其他参照并安装到其他项目的文件 __init__.py，setup.py， requirements.txt， README.md 等完整文件，并且可以上传到Git上。
+
+需要可以下载多种数据，日K线，月K线，股票基本信息，分类信息等等。
+第一步我想先完成上面整体需求并先完成K线的功能。K线不需要复权的，一般的就行。
+接口文档请参考这里http://baostock.com/mainContent?file=stockKData.md
+
+我需要日k线、周k线、月k线，以及5分钟、15分钟、30分钟和60分钟k线，
+功能：
+1.分单股票下载和A股全股票下载（自动获取股票列表）
+2.分初期下载和差分下载
+3.初期下载默认下载到指定截止交易日前120条数据，比如现在是2026年1月30日收盘，执行时指定2026-01-30那么请返回这天收盘为止的最新120条数据。不管是什么K线。
+4.差分下载，是要下载指定日期之前并且数据库已经保存的最新一条数据之后的所有数据，如果之前不存在该股票，那就和初期下载一样下载120条数据。
+
+追加指标功能
+1.在现在的日线，周线， 月线表中加入5,10,30的均线指标字段
+2.利用既有数据，将指标数据补全，计算用的数据不够时，该指标数据可以不计算。
+3.补全时只需要指定日线还是周线还是月线，不需要指定股票与日期，自动把最新数据更新到每一行。
+4.注意性能，尽量高效地更新指标
