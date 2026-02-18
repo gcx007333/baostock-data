@@ -38,6 +38,8 @@ def parse_args():
     
     parser.add_argument('--code', type=str, 
                        help='股票代码，如 sh.600000，不指定则下载所有股票')
+    parser.add_argument('--start-date', type=str, default=None,
+                       help='开始日期，格式：YYYY-MM-DD，增量下载时使用')
     parser.add_argument('--end-date', type=str, 
                        help='结束日期，格式：YYYY-MM-DD')
     parser.add_argument('--frequency', type=str, default='d',
@@ -100,6 +102,7 @@ def main():
             # 下载所有股票
             logger.info(f"开始下载所有股票的{args.frequency}数据，模式：{args.mode}")
             success = downloader.download_all_stocks_kline(
+                start_date=args.start_date,
                 end_date=args.end_date,
                 frequency=args.frequency,
                 mode=args.mode,
@@ -127,6 +130,7 @@ def main():
             # 下载数据
             df = downloader.download_kline(
                 code=args.code,
+                start_date=args.start_date,
                 end_date=args.end_date,
                 frequency=args.frequency,
                 mode=args.mode,

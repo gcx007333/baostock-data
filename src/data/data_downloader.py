@@ -612,7 +612,7 @@ class BaoStockDownloader:
             logger.error(f"下载K线数据失败: {str(e)}")
             return pd.DataFrame()
     
-    def download_all_stocks_kline(self, end_date, frequency='d', mode='initial', db=None):
+    def download_all_stocks_kline(self, start_date, end_date, frequency='d', mode='initial', db=None):
         """下载所有股票的K线数据"""
         if not self.login():
             return False
@@ -654,7 +654,10 @@ class BaoStockDownloader:
                         latest_date = None
                         
                         if mode == 'incremental' and db:
-                            latest_date, _ = db.get_latest_date(code, frequency)  # 移除未使用的latest_time变量
+                            if start_date is None:
+                                latest_date, _ = db.get_latest_date(code, frequency)  # 移除未使用的latest_time变量
+                            else:
+                                latest_date = start_date
                         
                         # 下载数据
                         df = self.download_kline(
