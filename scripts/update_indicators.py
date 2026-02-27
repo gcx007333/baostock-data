@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """
 更新技术指标脚本
-支持均线(MA)和MACD指标
+支持均线(MA)、MACD和RSI指标，支持多K线串行更新（SQLite安全模式）
 """
 
 import sys
 import os
 import argparse
+import time
+import gc
 
 # 添加项目根目录到Python路径
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -24,220 +26,330 @@ except ImportError as e:
 def parse_args():
     """解析命令行参数"""
     parser = argparse.ArgumentParser(
-        description='更新技术指标工具（支持MA和MACD）',
+        description='更新技术指标工具（支持MA、MACD和RSI，多K线串行更新）',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog='''
 示例:
-  # 更新日线均线指标（默认5,10,25,30,50日均线）
-  python scripts/update_indicators.py --frequency d --mode full --indicator ma
+  # 日线RSI差分更新（最常用）
+  python scripts/update_indicators.py --frequency d --indicator rsi --incremental
   
-  # 更新日线指定均线（只计算5,10,25日均线）
-  python scripts/update_indicators.py --frequency d --mode full --indicator ma --ma-windows 5,10,25
+  # 更新所有频率的RSI（日线差分，周/月线全量）
+  python scripts/update_indicators.py --all-frequencies --indicator rsi
   
-  # 更新周线MACD指标
-  python scripts/update_indicators.py --frequency w --mode full --indicator macd
+  # 全量更新所有频率的MACD
+  python scripts/update_indicators.py --all-frequencies --indicator macd --full
   
-  # 查看指标状态
+  # 更新日线和周线的均线
+  python scripts/update_indicators.py --frequencies d,w --indicator ma
+  
+  # 查看所有指标状态
   python scripts/update_indicators.py --status
   
-  # 批量更新所有频率的MACD指标
-  python scripts/update_indicators.py --all-frequencies --indicator macd
+  # 指定RSI周期
+  python scripts/update_indicators.py --frequency d --indicator rsi --rsi-periods 6,12,24
         '''
     )
     
-    parser.add_argument('--frequency', type=str, default='d',
-                       choices=['d', 'w', 'm'],
-                       help='K线频率：d=日线, w=周线, m=月线')
-    parser.add_argument('--mode', type=str, default='incremental',
-                       choices=['incremental', 'full', 'efficient', 'single'],
-                       help='更新模式：incremental=增量, full=全量, efficient=高效(仅均线), single=单股票')
-    parser.add_argument('--indicator', type=str, default='ma',
-                       choices=['ma', 'macd'],
-                       help='要更新的指标：ma=移动平均线, macd=MACD')
-    parser.add_argument('--code', type=str,
-                       help='股票代码（单股票模式使用），如 sh.600000')
-    parser.add_argument('--all-frequencies', action='store_true',
-                       help='更新所有频率的指标')
+    # 频率参数（互斥）
+    freq_group = parser.add_mutually_exclusive_group()
+    freq_group.add_argument('--frequency', type=str, default='d',
+                          choices=['d', 'w', 'm'],
+                          help='K线频率：d=日线, w=周线, m=月线（默认d）')
+    freq_group.add_argument('--frequencies', type=str,
+                          help='K线频率列表，用逗号分隔，如"d,w,m"')
+    freq_group.add_argument('--all-frequencies', action='store_true',
+                          help='更新所有频率（d,w,m）')
+    
+    parser.add_argument('--indicator', type=str, default='rsi',
+                       choices=['ma', 'macd', 'rsi'],
+                       help='要更新的指标（默认rsi）')
+    parser.add_argument('--incremental', action='store_true',
+                       help='使用差分更新（只更新缺失的）')
+    parser.add_argument('--full', action='store_true',
+                       help='使用全量更新（重新计算所有）')
+    parser.add_argument('--batch-size', type=int, default=50,
+                       help='批量处理大小，RSI默认50')
     parser.add_argument('--status', action='store_true',
                        help='查看指标计算状态')
+    parser.add_argument('--rsi-periods', type=str, default='6,12,24',
+                       help='RSI周期，用逗号分隔，如"6,12,24"')
+    parser.add_argument('--ma-windows', type=str, default='5,10,20,30,60',
+                       help='均线窗口，用逗号分隔，如"5,10,20,30,60"')
     parser.add_argument('--start-date', type=str,
-                       help='MACD指标更新的起始日期（格式：YYYY-MM-DD），只更新该日期及之后的数据')
-    parser.add_argument('--batch-size', type=int, default=100,
-                       help='批量处理大小，默认100')
-    parser.add_argument('--ma-windows', type=str, default='5,10,25,30,50',
-                       help='均线窗口，用逗号分隔，如"5,10,25,30,50"，默认全量')
+                       help='MACD指标更新的起始日期（格式：YYYY-MM-DD）')
     parser.add_argument('--config', type=str, default='config.ini',
                        help='配置文件路径，默认: config.ini')
     
     return parser.parse_args()
 
+def get_frequencies(args):
+    """获取要更新的频率列表"""
+    if args.all_frequencies:
+        return ['d', 'w', 'm']
+    elif args.frequencies:
+        # 解析频率列表
+        freq_map = {
+            'd': 'd', '日线': 'd', 'daily': 'd',
+            'w': 'w', '周线': 'w', 'weekly': 'w',
+            'm': 'm', '月线': 'm', 'monthly': 'm'
+        }
+        frequencies = []
+        for f in args.frequencies.split(','):
+            f = f.strip().lower()
+            if f in freq_map:
+                frequencies.append(freq_map[f])
+            else:
+                logger.warning(f"忽略未知频率: {f}")
+        return frequencies if frequencies else ['d']
+    else:
+        # 默认单频率
+        return [args.frequency]
+
+def parse_rsi_periods(rsi_periods_str):
+    """解析RSI周期字符串"""
+    if not rsi_periods_str:
+        return [6, 12, 24]
+    
+    try:
+        periods = [int(p.strip()) for p in rsi_periods_str.split(',')]
+        return periods
+    except:
+        logger.warning(f"解析RSI周期失败，使用默认值: {rsi_periods_str}")
+        return [6, 12, 24]
+
 def parse_ma_windows(ma_windows_str):
     """解析均线窗口字符串"""
     if not ma_windows_str:
-        return [5, 10, 25, 30, 50]
+        return [5, 10, 20, 30, 60]
     
     try:
         windows = [int(w.strip()) for w in ma_windows_str.split(',')]
         return windows
     except:
         logger.warning(f"解析均线窗口失败，使用默认值: {ma_windows_str}")
-        return [5, 10, 25, 30, 50]
+        return [5, 10, 20, 30, 60]
 
 def show_status(args):
-    """显示指标状态"""
+    """显示所有频率的指标状态"""
     calculator = IndicatorsCalculator()
     
     frequencies = ['d', 'w', 'm']
     frequency_names = {'d': '日线', 'w': '周线', 'm': '月线'}
     
-    print("\n" + "="*80)
+    print("\n" + "=" * 100)
     print("技术指标计算状态")
-    print("="*80)
+    print("=" * 100)
     
-    if args.indicator == 'ma':
-        # 显示均线状态
-        for freq in frequencies:
-            status = calculator.get_indicators_status(freq)
-            if status:
-                print(f"\n{frequency_names[freq]}均线指标状态:")
-                print(f"  股票数量: {status['stock_count']}")
-                print(f"  总记录数: {status['total_records']:,}")
-                print(f"  已计算均线: {status['with_ma_records']:,}")
-                print(f"  未计算均线: {status['without_ma_records']:,}")
-                print(f"  完成率: {status['completion_rate']}%")
-    else:  # macd
-        for freq in frequencies:
-            status = calculator.get_macd_status(freq)
-            if status:
-                print(f"\n{frequency_names[freq]}MACD指标状态:")
-                print(f"  总记录数: {status['total_records']:,}")
-                print(f"  已计算MACD: {status['with_macd_records']:,}")
-                print(f"  未计算MACD: {status['without_macd_records']:,}")
-                print(f"  完成率: {status['completion_rate']}%")
-    
-    print("\n" + "="*80)
-    calculator.close()
-
-def update_single_stock(args):
-    """更新单只股票的指标"""
-    calculator = IndicatorsCalculator()
-    
-    try:
-        if args.indicator == 'ma':
-            ma_windows = parse_ma_windows(args.ma_windows)
-            logger.info(f"开始更新股票 {args.code} 的{args.frequency}均线指标，窗口: {ma_windows}")
-            success = calculator.update_stock_ma_indicators(args.code, args.frequency, ma_windows)
-        else:  # macd
-            logger.info(f"开始更新股票 {args.code} 的{args.frequency}MACD指标")
-            success = calculator.update_stock_macd(args.code, args.frequency, args.start_date)
-        
-        if success:
-            logger.info(f"股票 {args.code} 的{args.frequency}{args.indicator.upper()}指标更新成功")
-        else:
-            logger.error(f"股票 {args.code} 的{args.frequency}{args.indicator.upper()}指标更新失败")
-        
-        return success
-    finally:
-        calculator.close()
-
-def update_frequency(args):
-    """更新指定频率的指标"""
-    frequency_names = {'d': '日线', 'w': '周线', 'm': '月线'}
-    freq_name = frequency_names.get(args.frequency, args.frequency)
-    
-    logger.info(f"开始更新{freq_name}{args.indicator.upper()}指标，模式: {args.mode}")
-    
-    calculator = IndicatorsCalculator()
-    
-    try:
-        if args.indicator == 'ma':
-            ma_windows = parse_ma_windows(args.ma_windows)
-            logger.info(f"均线窗口: {ma_windows}")
-            
-            # 均线更新
-            if args.mode == 'incremental':
-                success = calculator.incremental_update_ma_indicators(args.frequency)
-            elif args.mode == 'full':
-                success_count, fail_count = calculator.update_all_stocks_ma_indicators(
-                    args.frequency, args.batch_size, ma_windows
-                )
-                success = success_count > 0
-            elif args.mode == 'efficient':
-                success = calculator.update_ma_indicators_efficient(args.frequency)
-            else:
-                logger.error(f"未知均线更新模式: {args.mode}")
-                return False
-        else:  # macd
-            # MACD目前只支持全量更新（带起始日期）
-            if args.mode in ['full', 'incremental']:
-                # 对于MACD，full和incremental都调用全量更新，但可以传递start_date
-                success_count, fail_count = calculator.update_all_stocks_macd(
-                    args.frequency, args.batch_size, args.start_date
-                )
-                success = success_count > 0
-            else:
-                logger.error(f"MACD指标不支持模式: {args.mode}，请使用full或incremental")
-                return False
-        
-        if success:
-            logger.info(f"{freq_name}{args.indicator.upper()}指标更新成功")
-        else:
-            logger.warning(f"{freq_name}{args.indicator.upper()}指标更新失败或无新数据")
-        
-        return success
-    finally:
-        calculator.close()
-
-def update_all_frequencies(args):
-    """更新所有频率的指标"""
-    frequencies = ['d', 'w', 'm']
-    frequency_names = {'d': '日线', 'w': '周线', 'm': '月线'}
-    
-    logger.info(f"开始更新所有频率的{args.indicator.upper()}指标，模式: {args.mode}")
-    
-    success_count = 0
-    total_count = len(frequencies)
+    # 表头
+    print(f"{'频率':<6} {'指标':<8} {'总记录':<12} {'已完成':<12} {'未完成':<12} {'完成率':<8} {'股票数':<8}")
+    print("-" * 100)
     
     for freq in frequencies:
-        logger.info(f"开始更新{frequency_names[freq]}{args.indicator.upper()}指标...")
+        freq_name = frequency_names[freq]
         
-        calculator = IndicatorsCalculator()
+        # 均线状态
+        ma_status = calculator.get_indicators_status(freq)
+        if ma_status:
+            print(f"{freq_name:<6} {'MA':<8} "
+                  f"{ma_status['total_records']:<12,} "
+                  f"{ma_status['with_ma_records']:<12,} "
+                  f"{ma_status['without_ma_records']:<12,} "
+                  f"{ma_status['completion_rate']:<7.1f}% "
+                  f"{ma_status['stock_count']:<8,}")
         
-        try:
-            if args.indicator == 'ma':
-                ma_windows = parse_ma_windows(args.ma_windows)
-                
-                if args.mode == 'incremental':
-                    success = calculator.incremental_update_ma_indicators(freq)
-                elif args.mode == 'full':
-                    s_count, f_count = calculator.update_all_stocks_ma_indicators(freq, args.batch_size, ma_windows)
-                    success = s_count > 0
-                elif args.mode == 'efficient':
-                    success = calculator.update_ma_indicators_efficient(freq)
-                else:
-                    logger.error(f"未知均线更新模式: {args.mode}")
-                    success = False
-            else:  # macd
-                if args.mode in ['full', 'incremental']:
-                    s_count, f_count = calculator.update_all_stocks_macd(freq, args.batch_size, args.start_date)
-                    success = s_count > 0
-                else:
-                    logger.error(f"MACD指标不支持模式: {args.mode}")
-                    success = False
-            
-            if success:
-                success_count += 1
-                logger.info(f"{frequency_names[freq]}{args.indicator.upper()}指标更新成功")
-            else:
-                logger.warning(f"{frequency_names[freq]}{args.indicator.upper()}指标更新失败或无新数据")
+        # MACD状态
+        macd_status = calculator.get_macd_status(freq)
+        if macd_status:
+            print(f"{freq_name:<6} {'MACD':<8} "
+                  f"{macd_status['total_records']:<12,} "
+                  f"{macd_status['with_macd_records']:<12,} "
+                  f"{macd_status['without_macd_records']:<12,} "
+                  f"{macd_status['completion_rate']:<7.1f}% "
+                  f"{'N/A':<8}")
         
-        except Exception as e:
-            logger.error(f"更新{frequency_names[freq]}{args.indicator.upper()}指标异常: {str(e)}")
-        finally:
-            calculator.close()
+        # RSI状态
+        rsi_status = calculator.get_rsi_status(freq)
+        if rsi_status:
+            print(f"{freq_name:<6} {'RSI':<8} "
+                  f"{rsi_status['total_records']:<12,} "
+                  f"{rsi_status['with_rsi_records']:<12,} "
+                  f"{rsi_status['without_rsi_records']:<12,} "
+                  f"{rsi_status['completion_rate']:<7.1f}% "
+                  f"{'N/A':<8}")
+        
+        if freq != frequencies[-1]:
+            print("-" * 100)
     
-    logger.info(f"所有频率指标更新完成。成功: {success_count}/{total_count}")
-    return success_count == total_count
+    print("=" * 100)
+    calculator.close()
+
+def update_single_frequency(frequency, args):
+    """更新单个频率的指标"""
+    frequency_names = {'d': '日线', 'w': '周线', 'm': '月线'}
+    freq_name = frequency_names.get(frequency, frequency)
+    
+    # 确定更新模式
+    if args.full:
+        incremental = False
+        mode_str = "全量"
+    elif args.incremental:
+        incremental = True
+        mode_str = "差分"
+    else:
+        # 默认策略：日线用差分，周/月线用全量
+        incremental = (frequency == 'd')
+        mode_str = "差分" if incremental else "全量"
+    
+    logger.info(f"[{freq_name}] 开始更新{args.indicator.upper()}指标，使用{mode_str}模式")
+    
+    calculator = IndicatorsCalculator()
+    start_time = time.time()
+    
+    try:
+        if args.indicator == 'ma':
+            ma_windows = parse_ma_windows(args.ma_windows)
+            logger.info(f"[{freq_name}] 均线窗口: {ma_windows}")
+            
+            if incremental:
+                # 均线差分更新
+                success = calculator.incremental_update_ma_indicators(
+                    frequency, ma_windows, use_gpu=True, batch_size=args.batch_size
+                )
+                success_count = 1 if success else 0
+                fail_count = 0
+                updates = 0
+            else:
+                # 均线全量更新
+                success_count, fail_count = calculator.update_all_stocks_ma_indicators(
+                    frequency, args.batch_size, ma_windows, use_gpu=True
+                )
+                updates = 0
+            
+        elif args.indicator == 'macd':
+            if incremental:
+                # MACD差分更新（通过start_date实现）
+                success_count, fail_count = calculator.update_all_stocks_macd(
+                    frequency, args.batch_size, args.start_date, use_gpu=True
+                )
+            else:
+                # MACD全量更新
+                success_count, fail_count = calculator.update_all_stocks_macd(
+                    frequency, args.batch_size, None, use_gpu=True
+                )
+            updates = 0
+            
+        else:  # rsi
+            rsi_periods = parse_rsi_periods(args.rsi_periods)
+            logger.info(f"[{freq_name}] RSI周期: {rsi_periods}")
+            
+            # 调用批量RSI更新方法
+            success_count, fail_count, updates = calculator.batch_update_rsi(
+                frequency=frequency,
+                batch_size=args.batch_size,
+                periods=rsi_periods,
+                incremental=incremental
+            )
+        
+        elapsed = time.time() - start_time
+        logger.info(f"[{freq_name}] 更新完成 - "
+                   f"成功: {success_count}, 失败: {fail_count}, "
+                   f"更新记录: {updates}, 耗时: {elapsed:.1f}秒")
+        
+        return {
+            'frequency': frequency,
+            'success': success_count,
+            'fail': fail_count,
+            'updates': updates,
+            'time': elapsed
+        }
+        
+    except Exception as e:
+        logger.error(f"[{freq_name}] 更新失败: {str(e)}")
+        import traceback
+        logger.error(traceback.format_exc())
+        return {
+            'frequency': frequency,
+            'success': 0,
+            'fail': 0,
+            'updates': 0,
+            'time': time.time() - start_time,
+            'error': str(e)
+        }
+    finally:
+        calculator.close()
+
+def update_frequencies(args):
+    """更新多个频率的指标（安全串行执行）"""
+    frequencies = get_frequencies(args)
+    frequency_names = {'d': '日线', 'w': '周线', 'm': '月线'}
+    
+    if not frequencies:
+        logger.error("没有指定有效的频率")
+        return
+    
+    logger.info("=" * 80)
+    logger.info(f"开始更新指标: {args.indicator.upper()}")
+    logger.info(f"更新频率: {', '.join([frequency_names[f] for f in frequencies])}")
+    
+    if args.full:
+        logger.info(f"更新模式: 全量更新")
+    elif args.incremental:
+        logger.info(f"更新模式: 差分更新")
+    else:
+        logger.info(f"更新模式: 智能策略（日线差分，周/月线全量）")
+    
+    logger.info(f"执行方式: 串行执行（SQLite安全模式）")
+    logger.info("=" * 80)
+    
+    results = []
+    total_start_time = time.time()
+    
+    # 串行更新各个频率，避免数据库锁
+    for i, freq in enumerate(frequencies, 1):
+        freq_name = frequency_names.get(freq, freq)
+        logger.info(f"\n[{i}/{len(frequencies)}] 开始处理{freq_name}...")
+        
+        # 更新单个频率
+        result = update_single_frequency(freq, args)
+        results.append(result)
+        
+        # 强制垃圾回收，释放内存
+        gc.collect()
+        
+        # 如果不是最后一个频率，显示进度
+        if i < len(frequencies):
+            elapsed = time.time() - total_start_time
+            logger.info(f"当前进度: {i}/{len(frequencies)}，已用时间: {int(elapsed//60)}分{int(elapsed%60)}秒")
+    
+    # 汇总统计
+    total_time = time.time() - total_start_time
+    
+    logger.info("\n" + "=" * 80)
+    logger.info("更新汇总:")
+    logger.info("-" * 60)
+    
+    total_success = 0
+    total_fail = 0
+    total_updates = 0
+    
+    for result in results:
+        freq_name = frequency_names.get(result['frequency'], result['frequency'])
+        if 'error' in result:
+            logger.info(f"  {freq_name}: ❌ 失败 - {result['error']}")
+        else:
+            status = "✅" if result['success'] > 0 else "⚠️"
+            logger.info(f"  {freq_name}: {status} 成功={result['success']}, "
+                       f"失败={result['fail']}, 更新={result['updates']}, "
+                       f"耗时={result['time']:.1f}秒")
+            total_success += result['success']
+            total_fail += result['fail']
+            total_updates += result['updates']
+    
+    logger.info("-" * 60)
+    logger.info(f"总计: 成功={total_success}, 失败={total_fail}, "
+               f"更新记录={total_updates}")
+    logger.info(f"总耗时: {int(total_time//60)}分{int(total_time%60)}秒")
+    logger.info("=" * 80)
 
 def main():
     """主函数"""
@@ -248,33 +360,8 @@ def main():
         show_status(args)
         return
     
-    # 单股票更新
-    if args.mode == 'single':
-        if not args.code:
-            logger.error("单股票模式必须指定--code")
-            return
-        success = update_single_stock(args)
-        if success:
-            logger.info("单股票指标更新完成")
-        else:
-            logger.error("单股票指标更新失败")
-        return
-    
-    # 全频率更新
-    if args.all_frequencies:
-        success = update_all_frequencies(args)
-        if success:
-            logger.info("全频率指标更新完成")
-        else:
-            logger.error("全频率指标更新失败")
-        return
-    
-    # 单频率更新
-    success = update_frequency(args)
-    if success:
-        logger.info("指标更新完成")
-    else:
-        logger.error("指标更新失败")
+    # 更新指标
+    update_frequencies(args)
 
 if __name__ == "__main__":
     main()

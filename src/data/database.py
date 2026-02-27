@@ -153,55 +153,84 @@ class BaoStockDatabase:
             raise
 
     def _add_missing_ma_columns(self):
-        """检查并添加缺失的均线字段"""
+        """检查并添加缺失的均线字段和RSI字段"""
         try:
             cursor = self.conn.cursor()
             
-            # 检查日线表是否缺少均线字段
+            # 检查日线表
             cursor.execute("PRAGMA table_info(kline_daily)")
             daily_columns = [col[1] for col in cursor.fetchall()]
             
-            # 原有的均线字段
-            if 'ma5' not in daily_columns:
-                cursor.execute("ALTER TABLE kline_daily ADD COLUMN ma5 REAL")
-                logger.info("日线表添加ma5字段")
+            # 日线均线字段（5,10,20,30,60）
+            for ma in [5, 10, 20, 30, 60]:
+                col_name = f'ma{ma}'
+                if col_name not in daily_columns:
+                    cursor.execute(f"ALTER TABLE kline_daily ADD COLUMN {col_name} REAL")
+                    logger.info(f"日线表添加{col_name}字段")
             
-            if 'ma10' not in daily_columns:
-                cursor.execute("ALTER TABLE kline_daily ADD COLUMN ma10 REAL")
-                logger.info("日线表添加ma10字段")
+            # MACD字段
+            for col in ['dif', 'dea', 'macd']:
+                if col not in daily_columns:
+                    cursor.execute(f"ALTER TABLE kline_daily ADD COLUMN {col} REAL")
+                    logger.info(f"日线表添加{col}字段")
             
-            if 'ma30' not in daily_columns:
-                cursor.execute("ALTER TABLE kline_daily ADD COLUMN ma30 REAL")
-                logger.info("日线表添加ma30字段")
+            # RSI字段（6,12,24）
+            for rsi_period in [6, 12, 24]:
+                col_name = f'rsi{rsi_period}'
+                if col_name not in daily_columns:
+                    cursor.execute(f"ALTER TABLE kline_daily ADD COLUMN {col_name} REAL")
+                    logger.info(f"日线表添加{col_name}字段")
             
-            # 新增的均线字段
-            if 'ma25' not in daily_columns:
-                cursor.execute("ALTER TABLE kline_daily ADD COLUMN ma25 REAL")
-                logger.info("日线表添加ma25字段")
-            
-            if 'ma50' not in daily_columns:
-                cursor.execute("ALTER TABLE kline_daily ADD COLUMN ma50 REAL")
-                logger.info("日线表添加ma50字段")
-            
-            # 检查周线表（原有的，保持不变）
+            # 检查周线表
             cursor.execute("PRAGMA table_info(kline_weekly)")
             weekly_columns = [col[1] for col in cursor.fetchall()]
             
-            for col in ['ma5', 'ma10', 'ma30', 'dif', 'dea', 'macd', 'is_temporary']:
-                if col not in weekly_columns and col in ['ma5', 'ma10', 'ma30']:  # 周线只保留原有均线
+            # 周线均线字段（5,10,20,30,60）
+            for ma in [5, 10, 20, 30, 60]:
+                col_name = f'ma{ma}'
+                if col_name not in weekly_columns:
+                    cursor.execute(f"ALTER TABLE kline_weekly ADD COLUMN {col_name} REAL")
+                    logger.info(f"周线表添加{col_name}字段")
+            
+            # 周线MACD字段
+            for col in ['dif', 'dea', 'macd', 'is_temporary']:
+                if col not in weekly_columns:
                     cursor.execute(f"ALTER TABLE kline_weekly ADD COLUMN {col} REAL")
                     logger.info(f"周线表添加{col}字段")
             
-            # 检查月线表（原有的，保持不变）
+            # 周线RSI字段
+            for rsi_period in [6, 12, 24]:
+                col_name = f'rsi{rsi_period}'
+                if col_name not in weekly_columns:
+                    cursor.execute(f"ALTER TABLE kline_weekly ADD COLUMN {col_name} REAL")
+                    logger.info(f"周线表添加{col_name}字段")
+            
+            # 检查月线表
             cursor.execute("PRAGMA table_info(kline_monthly)")
             monthly_columns = [col[1] for col in cursor.fetchall()]
             
-            for col in ['ma5', 'ma10', 'ma30', 'dif', 'dea', 'macd', 'is_temporary']:
-                if col not in monthly_columns and col in ['ma5', 'ma10', 'ma30']:  # 月线只保留原有均线
+            # 月线均线字段（5,10,20,30,60）
+            for ma in [5, 10, 20, 30, 60]:
+                col_name = f'ma{ma}'
+                if col_name not in monthly_columns:
+                    cursor.execute(f"ALTER TABLE kline_monthly ADD COLUMN {col_name} REAL")
+                    logger.info(f"月线表添加{col_name}字段")
+            
+            # 月线MACD字段
+            for col in ['dif', 'dea', 'macd', 'is_temporary']:
+                if col not in monthly_columns:
                     cursor.execute(f"ALTER TABLE kline_monthly ADD COLUMN {col} REAL")
                     logger.info(f"月线表添加{col}字段")
             
+            # 月线RSI字段
+            for rsi_period in [6, 12, 24]:
+                col_name = f'rsi{rsi_period}'
+                if col_name not in monthly_columns:
+                    cursor.execute(f"ALTER TABLE kline_monthly ADD COLUMN {col_name} REAL")
+                    logger.info(f"月线表添加{col_name}字段")
+            
             self.conn.commit()
+            logger.info("RSI字段添加完成")
             
         except Exception as e:
             logger.error(f"添加字段失败: {str(e)}")
@@ -423,6 +452,7 @@ class BaoStockDatabase:
         try:
             cursor = self.conn.execute('SELECT code FROM stock_basic WHERE status = 1')
             stocks = [row['code'] for row in cursor.fetchall()]
+            logger.info(f"获取到 {len(stocks)} 只股票")
             return stocks
         except Exception as e:
             logger.error(f"获取股票列表失败: {str(e)}")
