@@ -53,53 +53,34 @@ class BaseNotifier:
         raise NotImplementedError("子类必须实现send方法")
     
     def format_message(self, alert_data: Dict) -> str:
-        """
-        格式化通知消息
-        
-        Args:
-            alert_data: 警报数据
-            
-        Returns:
-            格式化后的消息字符串
-        """
-        # 默认消息格式
+        """格式化通知消息"""
         stock_code = alert_data.get('stock_code', '未知')
         stock_name = alert_data.get('stock_name', '未知')
-        alert_type = alert_data.get('alert_type', '未知')
         current_price = alert_data.get('current_price', 0)
         trigger_price = alert_data.get('trigger_price', 0)
-        current_low = alert_data.get('current_low', 0)
+        daily_ma5 = alert_data.get('daily_ma5', 0)
+        break_pct = alert_data.get('break_pct', 0)
+        total_score = alert_data.get('total_score', 'N/A')
+        low_date = alert_data.get('low_date', 'N/A')
         check_time = alert_data.get('check_time', datetime.now())
-        
+
         if isinstance(check_time, datetime):
             time_str = check_time.strftime('%Y-%m-%d %H:%M:%S')
         else:
             time_str = str(check_time)
-        
-        # 计算折扣幅度
-        if trigger_price > 0:
-            discount = (current_price - trigger_price) / trigger_price * 100
-            discount_str = f"{discount:+.2f}%"
-        else:
-            discount_str = "N/A"
-        
-        message = f"""【股票价格警报】
 
-股票: {stock_name} ({stock_code})
-警报类型: {alert_type}
-触发价格: ¥{trigger_price:.2f}
-当前价格: ¥{current_price:.2f}
-最低价格: ¥{current_low:.2f}
-折扣幅度: {discount_str}
-检查时间: {time_str}
+        message = f"""【底背离突破警报】
 
-详细信息:
-- 月线MA5: ¥{alert_data.get('monthly_ma5', 'N/A')}
-- 月线MA10: ¥{alert_data.get('monthly_ma10', 'N/A')}
-- MA5触发价: ¥{alert_data.get('trigger_price_ma5', 'N/A')}
-- MA10触发价: ¥{alert_data.get('trigger_price_ma10', 'N/A')}
+    股票: {stock_name} ({stock_code})
+    当前价格: ¥{current_price:.2f}
+    5日均线: ¥{daily_ma5:.2f}
+    突破幅度: {break_pct:.2%}
+    触发价格: ¥{trigger_price:.2f}
+    底背离日: {low_date}
+    信号评分: {total_score}
+    时间: {time_str}
 
-注意: 此为系统自动通知，投资需谨慎。"""
+    注意: 此为系统自动通知，投资需谨慎。"""
         
         return message
     
@@ -199,46 +180,35 @@ class EmailNotifier(BaseNotifier):
         """格式化HTML邮件内容"""
         stock_code = alert_data.get('stock_code', '未知')
         stock_name = alert_data.get('stock_name', '未知')
-        alert_type = alert_data.get('alert_type', '未知')
         current_price = alert_data.get('current_price', 0)
         trigger_price = alert_data.get('trigger_price', 0)
-        current_low = alert_data.get('current_low', 0)
+        daily_ma5 = alert_data.get('daily_ma5', 0)
+        break_pct = alert_data.get('break_pct', 0)
+        total_score = alert_data.get('total_score', 'N/A')
+        low_date = alert_data.get('low_date', 'N/A')
         check_time = alert_data.get('check_time', datetime.now())
-        
+
         if isinstance(check_time, datetime):
             time_str = check_time.strftime('%Y-%m-%d %H:%M:%S')
         else:
             time_str = str(check_time)
-        
-        # 颜色标记
-        if current_price <= trigger_price * 0.99:
+
+        if break_pct > 0.03:
             price_color = "red"
             price_icon = "🔴"
-        elif current_price <= trigger_price * 1.01:
+        elif break_pct > 0.01:
             price_color = "orange"
             price_icon = "🟠"
         else:
             price_color = "green"
             price_icon = "🟢"
-        
-        # 计算折扣
-        if trigger_price > 0:
-            discount = (current_price - trigger_price) / trigger_price * 100
-            discount_str = f"{discount:+.2f}%"
-            if discount < 0:
-                discount_color = "red"
-            else:
-                discount_color = "green"
-        else:
-            discount_str = "N/A"
-            discount_color = "gray"
-        
+
         html = f"""
         <!DOCTYPE html>
         <html>
         <head>
             <meta charset="UTF-8">
-            <title>股票价格警报</title>
+            <title>底背离突破警报</title>
             <style>
                 body {{ font-family: Arial, sans-serif; line-height: 1.6; color: #333; }}
                 .container {{ max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 5px; }}
@@ -257,12 +227,12 @@ class EmailNotifier(BaseNotifier):
         <body>
             <div class="container">
                 <div class="header">
-                    <h2>📈 股票价格警报</h2>
+                    <h2>📈 底背离突破警报</h2>
                 </div>
                 
                 <div class="stock-info">
                     <h3>{price_icon} {stock_name} ({stock_code})</h3>
-                    <p><span class="highlight">警报类型:</span> <span class="blue">{alert_type}</span></p>
+                    <p><span class="highlight">警报类型:</span> <span class="blue">5日线突破</span></p>
                 </div>
                 
                 <div class="price-info">
@@ -273,38 +243,26 @@ class EmailNotifier(BaseNotifier):
                             <td><span class="{price_color} highlight">¥{current_price:.2f}</span></td>
                         </tr>
                         <tr>
-                            <td><span class="highlight">最低价格:</span></td>
-                            <td>¥{current_low:.2f}</td>
+                            <td><span class="highlight">5日均线:</span></td>
+                            <td>¥{daily_ma5:.2f}</td>
                         </tr>
                         <tr>
-                            <td><span class="highlight">触发价格:</span></td>
-                            <td>¥{trigger_price:.2f}</td>
-                        </tr>
-                        <tr>
-                            <td><span class="highlight">折扣幅度:</span></td>
-                            <td><span class="{discount_color}">{discount_str}</span></td>
+                            <td><span class="highlight">突破幅度:</span></td>
+                            <td><span class="{price_color}">{break_pct:.2%}</span></td>
                         </tr>
                     </table>
                 </div>
                 
                 <div class="alert-details">
-                    <h4>详细数据</h4>
+                    <h4>底背离信号信息</h4>
                     <table style="width:100%;">
                         <tr>
-                            <td>月线MA5:</td>
-                            <td>¥{alert_data.get('monthly_ma5', 'N/A')}</td>
+                            <td>底背离日:</td>
+                            <td>{low_date}</td>
                         </tr>
                         <tr>
-                            <td>月线MA10:</td>
-                            <td>¥{alert_data.get('monthly_ma10', 'N/A')}</td>
-                        </tr>
-                        <tr>
-                            <td>MA5触发价:</td>
-                            <td>¥{alert_data.get('trigger_price_ma5', 'N/A')}</td>
-                        </tr>
-                        <tr>
-                            <td>MA10触发价:</td>
-                            <td>¥{alert_data.get('trigger_price_ma10', 'N/A')}</td>
+                            <td>信号评分:</td>
+                            <td>{total_score}</td>
                         </tr>
                     </table>
                 </div>
@@ -313,9 +271,6 @@ class EmailNotifier(BaseNotifier):
                     <p>检查时间: {time_str}</p>
                     <p style="color: #888; font-style: italic;">
                         💡 此为系统自动通知，投资有风险，决策需谨慎。
-                    </p>
-                    <p style="color: #aaa; font-size: 10px;">
-                        Baostock-data 监控系统 | 自动生成
                     </p>
                 </div>
             </div>
@@ -375,32 +330,29 @@ class WeChatNotifier(BaseNotifier):
             stock_code = alert_data.get('stock_code', '')
             stock_name = alert_data.get('stock_name', '')
             current_price = alert_data.get('current_price', 0)
-            trigger_price = alert_data.get('trigger_price', 0)
-            
-            # 计算折扣
-            if trigger_price > 0:
-                discount = (current_price - trigger_price) / trigger_price * 100
-                discount_str = f"{discount:+.2f}%"
-            else:
-                discount_str = "N/A"
-            
-            # Server酱消息格式
-            title = f"📈 {stock_name} 价格提醒"
+            daily_ma5 = alert_data.get('daily_ma5', 0)
+            break_pct = alert_data.get('break_pct', 0)
+            total_score = alert_data.get('total_score', 'N/A')
+            low_date = alert_data.get('low_date', 'N/A')
+
+            title = f"📈 {stock_name} 5日线突破"
             content = f"""
-## {stock_name} ({stock_code})
-            
-**当前价格:** {current_price:.2f}元  
-**触发价格:** {trigger_price:.2f}元  
-**距离均线:** {discount_str}
-            
-[点击查看详情](http://quote.eastmoney.com/{stock_code.replace('.', '')}.html)
+    ## {stock_name} ({stock_code})
+
+    **当前价格:** {current_price:.2f}元  
+    **5日均线:** {daily_ma5:.2f}元  
+    **突破幅度:** {break_pct:.2%}
+    **底背离日:** {low_date}
+    **信号评分:** {total_score}
+
+    [点击查看详情](http://quote.eastmoney.com/{stock_code.replace('.', '').replace('sh','1.').replace('sz','0.')}.html)
             """
             
             url = f"https://sctapi.ftqq.com/{self.server_chan_sendkey}.send"
             data = {
                 "title": title,
                 "desp": content,
-                "channel": 9  # 9表示同时发送到微信和手机
+                "channel": 9
             }
             
             response = requests.post(url, data=data, timeout=10)
@@ -426,38 +378,33 @@ class WeChatNotifier(BaseNotifier):
             stock_code = alert_data.get('stock_code', '')
             stock_name = alert_data.get('stock_name', '')
             current_price = alert_data.get('current_price', 0)
-            trigger_price = alert_data.get('trigger_price', 0)
-            alert_type = alert_data.get('alert_type', '未知')
-            
-            # 计算折扣
-            if trigger_price > 0:
-                discount = (current_price - trigger_price) / trigger_price * 100
-                discount_str = f"{discount:+.2f}%"
-            else:
-                discount_str = "N/A"
-            
-            # 企业微信消息格式
+            daily_ma5 = alert_data.get('daily_ma5', 0)
+            break_pct = alert_data.get('break_pct', 0)
+            total_score = alert_data.get('total_score', 'N/A')
+            low_date = alert_data.get('low_date', 'N/A')
+
             message = {
                 "msgtype": "markdown",
                 "markdown": {
-                    "content": f"""## 🚨 股票价格提醒
+                    "content": f"""## 🚨 底背离突破提醒
                     
-**股票:** {stock_name} ({stock_code})  
-**警报类型:** {alert_type}  
-**当前价格:** {current_price:.2f}元  
-**触发价格:** {trigger_price:.2f}元  
-**折扣幅度:** {discount_str}  
-**检查时间:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+    **股票:** {stock_name} ({stock_code})  
+    **当前价格:** {current_price:.2f}元  
+    **5日均线:** {daily_ma5:.2f}元  
+    **突破幅度:** {break_pct:.2%}  
+    **底背离日:** {low_date}  
+    **信号评分:** {total_score}  
+    **时间:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
                     
-> 此为自动提醒，请注意投资风险。
+    > 此为自动提醒，请注意投资风险。
                     
-[查看详情](http://quote.eastmoney.com/{stock_code.replace('.', '')}.html)"""
+    [查看详情](http://quote.eastmoney.com/{stock_code.replace('.', '').replace('sh','1.').replace('sz','0.')}.html)"""
                 }
             }
             
             response = requests.post(self.wecom_webhook, 
-                                   json=message, 
-                                   timeout=10)
+                                json=message, 
+                                timeout=10)
             response.raise_for_status()
             
             result = response.json()

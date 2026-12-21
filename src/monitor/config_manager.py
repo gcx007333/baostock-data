@@ -43,7 +43,8 @@ class ConfigManager:
             'enabled': 'true',
             'max_pool_size': '100',
             'alert_threshold_ma5': '1.03',
-            'alert_threshold_ma10': '1.03'
+            'alert_threshold_ma10': '1.03',
+            'alert_threshold_daily_ma5': '1.005'
         }
         
         self.config['price_source'] = {
@@ -103,7 +104,8 @@ class ConfigManager:
             'enabled': self.config.getboolean('monitor', 'enabled'),
             'max_pool_size': self.config.getint('monitor', 'max_pool_size'),
             'alert_threshold_ma5': self.config.getfloat('monitor', 'alert_threshold_ma5'),
-            'alert_threshold_ma10': self.config.getfloat('monitor', 'alert_threshold_ma10')
+            'alert_threshold_ma10': self.config.getfloat('monitor', 'alert_threshold_ma10'),
+            'alert_threshold_daily_ma5': self.config.getfloat('monitor', 'alert_threshold_daily_ma5')
         }
     
     def get_price_source_config(self) -> Dict[str, Any]:

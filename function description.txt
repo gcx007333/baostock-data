@@ -30,3 +30,7 @@
 2.利用既有数据，将指标数据补全，计算用的数据不够时，该指标数据可以不计算。
 3.补全时只需要指定日线还是周线还是月线，不需要指定股票与日期，自动把最新数据更新到每一行。
 4.注意性能，尽量高效地更新指标
+
+前端启动
+(trading) D:\projects\quant-assistant\backend>uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+D:\projects\quant-assistant\frontend>npm run dev

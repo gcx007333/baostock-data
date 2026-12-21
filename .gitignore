@@ -1,6 +1,9 @@
 data/cache
-data/database
 results/
-.yaml
+*.yaml
+*.db
 __pycache__/
 tests/
+*.log
+logs/
+dfcf/

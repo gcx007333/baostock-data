@@ -1,0 +1,46 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# SQL Server Management Studio Solution File, Format Version 20.00
+VisualStudioVersion = 15.0.28307.421
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{4F2E2C19-372F-40D8-9FA7-9D2138C6997A}") = "周线金叉策略", "周线金叉策略\周线金叉策略.ssmssqlproj", "{F6EFEC35-D9B0-408D-8885-EE83B1F44184}"
+EndProject
+Project("{4F2E2C19-372F-40D8-9FA7-9D2138C6997A}") = "缩量下跌抢反弹", "缩量下跌抢反弹\缩量下跌抢反弹.ssmssqlproj", "{84049AE2-3350-4849-A99D-41EEFFCAF414}"
+EndProject
+Project("{4F2E2C19-372F-40D8-9FA7-9D2138C6997A}") = "底背离", "底背离\底背离.ssmssqlproj", "{2E4AA69D-8971-4E2A-BF1D-A3BEED801C0F}"
+EndProject
+Project("{4F2E2C19-372F-40D8-9FA7-9D2138C6997A}") = "数据初期化", "数据初期化\数据初期化.ssmssqlproj", "{ACE3922E-8468-4D07-A65C-F087A5FF0BA9}"
+EndProject
+Project("{4F2E2C19-372F-40D8-9FA7-9D2138C6997A}") = "量化因子标准化重构", "量化因子标准化重构\量化因子标准化重构.ssmssqlproj", "{300623E0-6E06-487D-8EE1-0386F2260F99}"
+EndProject
+Project("{4F2E2C19-372F-40D8-9FA7-9D2138C6997A}") = "周线高7", "周线高7\周线高7.ssmssqlproj", "{88E06FE6-1E23-4988-908D-DF56D3238C78}"
+EndProject
+Project("{4F2E2C19-372F-40D8-9FA7-9D2138C6997A}") = "交易辅助", "交易辅助\交易辅助.ssmssqlproj", "{6C27ED6F-EDAF-4A34-B326-2DE733E5307E}"
+EndProject
+Project("{4F2E2C19-372F-40D8-9FA7-9D2138C6997A}") = "PC端", "PC端\PC端.ssmssqlproj", "{ABCBC211-E680-452B-962B-8C46FA752B8B}"
+EndProject
+Project("{4F2E2C19-372F-40D8-9FA7-9D2138C6997A}") = "打分系统", "打分系统\打分系统.ssmssqlproj", "{D88AC958-AFEF-4F5F-BB89-7D39E011F579}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Default|Default = Default|Default
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F6EFEC35-D9B0-408D-8885-EE83B1F44184}.Default|Default.ActiveCfg = Default
+		{84049AE2-3350-4849-A99D-41EEFFCAF414}.Default|Default.ActiveCfg = Default
+		{2E4AA69D-8971-4E2A-BF1D-A3BEED801C0F}.Default|Default.ActiveCfg = Default
+		{ACE3922E-8468-4D07-A65C-F087A5FF0BA9}.Default|Default.ActiveCfg = Default
+		{300623E0-6E06-487D-8EE1-0386F2260F99}.Default|Default.ActiveCfg = Default
+		{88E06FE6-1E23-4988-908D-DF56D3238C78}.Default|Default.ActiveCfg = Default
+		{6C27ED6F-EDAF-4A34-B326-2DE733E5307E}.Default|Default.ActiveCfg = Default
+		{ABCBC211-E680-452B-962B-8C46FA752B8B}.Default|Default.ActiveCfg = Default
+		{AF54F308-1365-41D3-95B7-7045423B1FE0}.Default|Default.ActiveCfg = Default
+		{D88AC958-AFEF-4F5F-BB89-7D39E011F579}.Default|Default.ActiveCfg = Default
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {67A6A48F-DB7F-4295-8D58-55AAE9B4450F}
+	EndGlobalSection
+EndGlobal

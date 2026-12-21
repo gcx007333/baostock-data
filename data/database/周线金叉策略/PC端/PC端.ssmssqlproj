@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<SqlWorkbenchSqlProject xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" Name="PC端">
+  <Items>
+    <LogicalFolder Name="连接" Type="2" Sorted="true">
+      <Items>
+        <ConnectionNode Name="HCDIY-WXHGDJAUI:HCDIY-WXHGDJAUI\Administrator">
+          <Created>2026-06-02T15:16:58.4593952+08:00</Created>
+          <Type>SQL</Type>
+          <Server>HCDIY-WXHGDJAUI</Server>
+          <UserName />
+          <Authentication>Windows 身份验证</Authentication>
+          <InitialDB>BaostockData</InitialDB>
+          <LoginTimeout>30</LoginTimeout>
+          <TrustServerCertificate>True</TrustServerCertificate>
+          <HostNameInServerCertificate />
+          <EncryptionOption>True</EncryptionOption>
+          <ExecutionTimeout>0</ExecutionTimeout>
+          <ConnectionProtocol>NotSpecified</ConnectionProtocol>
+          <ApplicationName>Microsoft SQL Server Management Studio - 查询</ApplicationName>
+        </ConnectionNode>
+      </Items>
+    </LogicalFolder>
+    <LogicalFolder Name="查询" Type="0" Sorted="true">
+      <Items>
+        <FileNode Name="表定义.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>表定义.sql</FullPath>
+        </FileNode>
+      </Items>
+    </LogicalFolder>
+    <LogicalFolder Name="杂项" Type="3" Sorted="true">
+      <Items />
+    </LogicalFolder>
+  </Items>
+</SqlWorkbenchSqlProject>

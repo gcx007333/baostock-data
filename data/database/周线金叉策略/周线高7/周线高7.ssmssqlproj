@@ -1,0 +1,181 @@
+<?xml version="1.0"?>
+<SqlWorkbenchSqlProject xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" Name="周线高7">
+  <Items>
+    <LogicalFolder Name="连接" Type="2" Sorted="true">
+      <Items>
+        <ConnectionNode Name="HCDIY-WXHGDJAUI:HCDIY-WXHGDJAUI\Administrator">
+          <Created>2026-05-15T08:59:03.8295913+08:00</Created>
+          <Type>SQL</Type>
+          <Server>HCDIY-WXHGDJAUI</Server>
+          <UserName />
+          <Authentication>Windows 身份验证</Authentication>
+          <InitialDB>JoinquantTest</InitialDB>
+          <LoginTimeout>30</LoginTimeout>
+          <TrustServerCertificate>True</TrustServerCertificate>
+          <HostNameInServerCertificate />
+          <EncryptionOption>True</EncryptionOption>
+          <ExecutionTimeout>0</ExecutionTimeout>
+          <ConnectionProtocol>NotSpecified</ConnectionProtocol>
+          <ApplicationName>Microsoft SQL Server Management Studio - 查询</ApplicationName>
+        </ConnectionNode>
+      </Items>
+    </LogicalFolder>
+    <LogicalFolder Name="查询" Type="0" Sorted="true">
+      <Items>
+        <FileNode Name="SQLQuery2.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>SQLQuery2.sql</FullPath>
+        </FileNode>
+        <FileNode Name="TD年度比较.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>TD年度比较.sql</FullPath>
+        </FileNode>
+        <FileNode Name="大盘日macd分组比较.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>大盘日macd分组比较.sql</FullPath>
+        </FileNode>
+        <FileNode Name="大盘周macd分组比较.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>大盘周macd分组比较.sql</FullPath>
+        </FileNode>
+        <FileNode Name="加分组信号数.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>加分组信号数.sql</FullPath>
+        </FileNode>
+        <FileNode Name="交易分析_交易.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>交易分析_交易.sql</FullPath>
+        </FileNode>
+        <FileNode Name="交易分析_信号.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>交易分析_信号.sql</FullPath>
+        </FileNode>
+        <FileNode Name="历史效果确认_高5.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>历史效果确认_高5.sql</FullPath>
+        </FileNode>
+        <FileNode Name="历史效果确认_高6.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>历史效果确认_高6.sql</FullPath>
+        </FileNode>
+        <FileNode Name="历史效果确认_金叉过滤.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>历史效果确认_金叉过滤.sql</FullPath>
+        </FileNode>
+        <FileNode Name="历史效果确认_平均收益.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>历史效果确认_平均收益.sql</FullPath>
+        </FileNode>
+        <FileNode Name="排序确认01.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>排序确认01.sql</FullPath>
+        </FileNode>
+        <FileNode Name="排序确认02.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>排序确认02.sql</FullPath>
+        </FileNode>
+        <FileNode Name="排序确认03.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>排序确认03.sql</FullPath>
+        </FileNode>
+        <FileNode Name="排序确认04.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>排序确认04.sql</FullPath>
+        </FileNode>
+        <FileNode Name="排序确认05.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>排序确认05.sql</FullPath>
+        </FileNode>
+        <FileNode Name="排序确认06.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>排序确认06.sql</FullPath>
+        </FileNode>
+        <FileNode Name="日线高7.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>日线高7.sql</FullPath>
+        </FileNode>
+        <FileNode Name="日线序列分组比较.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>日线序列分组比较.sql</FullPath>
+        </FileNode>
+        <FileNode Name="日线序列分组比较2.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>日线序列分组比较2.sql</FullPath>
+        </FileNode>
+        <FileNode Name="日线序列分组比较3.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>日线序列分组比较3.sql</FullPath>
+        </FileNode>
+        <FileNode Name="数据初期化.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>数据初期化.sql</FullPath>
+        </FileNode>
+        <FileNode Name="信号表生成.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>信号表生成.sql</FullPath>
+        </FileNode>
+        <FileNode Name="月线序列分组比较.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>月线序列分组比较.sql</FullPath>
+        </FileNode>
+        <FileNode Name="月线序列分组比较2.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>月线序列分组比较2.sql</FullPath>
+        </FileNode>
+      </Items>
+    </LogicalFolder>
+    <LogicalFolder Name="杂项" Type="3" Sorted="true">
+      <Items />
+    </LogicalFolder>
+  </Items>
+</SqlWorkbenchSqlProject>

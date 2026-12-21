@@ -1,0 +1,696 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="BaoStockData.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="21352"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="alert_notifications" custom_title="0" dock_id="8" table="4,19:mainalert_notifications"/><table title="monitor_logs" custom_title="0" dock_id="5" table="4,12:mainmonitor_logs"/><table title="alert_notifications" custom_title="0" dock_id="6" table="4,19:mainalert_notifications"/><table title="alert_notifications" custom_title="0" dock_id="7" table="4,19:mainalert_notifications"/><table title="alert_notifications" custom_title="0" dock_id="28" table="4,19:mainalert_notifications"/><dock_state state="000000ff00000000fd00000001000000020000045300000322fc0100000007fc00000000000004530000000000fffffffa000000000100000002fb000000160064006f0063006b00420072006f00770073006500310100000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500320100000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500330100000000ffffffff0000000000000000fc00000000000004530000000000fffffffa000000000100000009fb000000160064006f0063006b00420072006f00770073006500390000000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003100300000000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003100310000000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003100320000000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003100330000000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003100340000000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003100350000000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003100360000000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003100370100000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003200360100000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003200370100000000ffffffff0000000000000000fc00000000000004530000011500fffffffa000000060100000007fb000000180064006f0063006b00420072006f007700730065003200380100000000ffffffff0000011500fffffffb000000180064006f0063006b00420072006f007700730065003200390000000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500340000000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500350100000000ffffffff0000011500fffffffb000000160064006f0063006b00420072006f00770073006500360100000000ffffffff0000011500fffffffb000000160064006f0063006b00420072006f00770073006500370100000000ffffffff0000011500fffffffb000000160064006f0063006b00420072006f00770073006500380100000000ffffffff0000011500fffffffb000000160064006f0063006b00420072006f00770073006500370100000000ffffffff0000000000000000000004530000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings><table schema="main" name="alert_notifications" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_" freeze_columns="0"><sort/><column_widths><column index="1" value="23"/><column index="2" value="79"/><column index="3" value="156"/><column index="4" value="87"/><column index="5" value="79"/><column index="6" value="111"/><column index="7" value="99"/><column index="8" value="85"/><column index="9" value="87"/><column index="10" value="103"/><column index="11" value="215"/><column index="12" value="92"/><column index="13" value="57"/><column index="14" value="298"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table><table schema="main" name="kline_daily" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_" freeze_columns="0"><sort/><column_widths><column index="1" value="85"/><column index="2" value="78"/><column index="3" value="78"/><column index="4" value="78"/><column index="5" value="78"/><column index="6" value="78"/><column index="7" value="78"/><column index="8" value="93"/><column index="9" value="124"/><column index="10" value="71"/><column index="11" value="70"/><column index="12" value="77"/><column index="13" value="78"/><column index="14" value="33"/><column index="15" value="156"/><column index="16" value="85"/><column index="17" value="85"/><column index="18" value="132"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table><table schema="main" name="monitor_logs" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_" freeze_columns="0"><sort/><column_widths><column index="1" value="31"/><column index="2" value="159"/><column index="3" value="47"/><column index="4" value="276"/><column index="5" value="79"/><column index="6" value="127"/><column index="7" value="300"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table><table schema="main" name="weekly_cross_history" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_" freeze_columns="0"><sort/><column_widths><column index="1" value="78"/><column index="2" value="83"/><column index="3" value="102"/><column index="4" value="156"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table></browse_table_settings></tab_browse><tab_sql><sql name="历史金叉">-- 1. 创建历史金叉标记表
+CREATE TABLE IF NOT EXISTS weekly_cross_history (
+    code TEXT PRIMARY KEY,
+    ever_crossed INTEGER DEFAULT 0,   -- 1: 历史上出现过周线金叉
+    last_cross_date TEXT,             -- 最近一次金叉日期（可选）
+    update_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2. 每日收盘后执行更新（示例SQL）
+INSERT OR REPLACE INTO weekly_cross_history (code, ever_crossed, last_cross_date)
+WITH 
+cross_weeks AS (
+    SELECT 
+        code,
+        date,
+        ma5,
+        ma10,
+        LAG(ma5) OVER (PARTITION BY code ORDER BY date) as prev_ma5,
+        LAG(ma10) OVER (PARTITION BY code ORDER BY date) as prev_ma10
+    FROM kline_weekly
+    WHERE ma5 IS NOT NULL AND ma10 IS NOT NULL
+),
+cross_flags AS (
+    SELECT 
+        code,
+        date,
+        CASE 
+            WHEN ma5 &gt;= ma10 AND prev_ma5 &lt; prev_ma10 THEN 1 
+            ELSE 0 
+        END as is_cross
+    FROM cross_weeks
+)
+SELECT 
+    code,
+    MAX(is_cross) as ever_crossed,   -- 只要有一次就是1
+    MAX(CASE WHEN is_cross = 1 THEN date ELSE NULL END) as last_cross_date
+FROM cross_flags
+GROUP BY code;</sql><sql name="周线金叉">DROP VIEW IF EXISTS weekly_signal_optimized;
+CREATE VIEW IF NOT EXISTS weekly_signal_optimized AS
+WITH 
+target_date AS (
+    SELECT '2026-02-12' as analysis_date   -- 程序运行时替换为实际日期
+),
+
+-- 1. 先计算LAG（全表一次窗口函数）
+week_with_lag AS (
+    SELECT 
+        code,
+        date,
+        ma5,
+        ma10,
+        close,
+		low,
+        volume,
+        turn,
+        LAG(ma5) OVER (PARTITION BY code ORDER BY date) as prev_ma5,
+        LAG(ma10) OVER (PARTITION BY code ORDER BY date) as prev_ma10,
+        LAG(volume) OVER (PARTITION BY code ORDER BY date) as prev_volume
+    FROM kline_weekly
+    WHERE ma5 IS NOT NULL AND ma10 IS NOT NULL
+),
+
+-- 2. 筛选目标日期
+current_week AS (
+    SELECT *
+    FROM week_with_lag
+    WHERE date = (SELECT analysis_date FROM target_date)
+),
+
+-- 3. 计算“即将金叉”信号
+golden_cross_before AS (
+    SELECT 
+        cw.code,
+        cw.date,
+        cw.ma5,
+        cw.ma10,
+        cw.close,
+		cw.low,
+        cw.volume,
+        cw.prev_ma5,
+        cw.prev_ma10,
+        -- 金叉前条件
+        CASE 
+            WHEN cw.ma5 &gt;= cw.ma10 * 0.99 
+                 AND cw.prev_ma5 &lt; cw.prev_ma10 * 0.99
+            THEN 1 ELSE 0 
+        END as is_before_cross,
+        ROUND((cw.ma5 - cw.ma10) / cw.ma10 * 100, 3) as ma_diff_percent,
+        ROUND((cw.ma5 - cw.prev_ma5) / NULLIF(cw.prev_ma5, 0) * 100, 3) as ma5_growth_rate
+    FROM current_week cw
+),
+
+-- 4. 计算“金叉后回踩”信号（依赖预计算的历史金叉标记表）
+pullback_after_cross AS (
+    SELECT 
+        cw.code,
+        cw.date,
+        cw.ma5,
+        cw.ma10,
+        cw.close,
+		cw.low,
+        cw.volume,
+        cw.prev_ma5,
+        cw.prev_volume,
+        wch.ever_crossed,
+        wch.last_cross_date,
+        -- 回踩信号条件
+        CASE 
+            WHEN wch.ever_crossed = 1
+                 AND cw.low BETWEEN cw.ma5 * 1.01 AND cw.ma5 * 1.05
+                 AND cw.ma5 &gt; cw.prev_ma5
+                 AND cw.volume &lt; cw.prev_volume * 0.9
+            THEN 1 ELSE 0 
+        END as is_pullback,
+        ROUND((cw.close - cw.ma5) / cw.ma5 * 100, 3) as close_deviation_pct
+    FROM current_week cw
+    LEFT JOIN weekly_cross_history wch ON cw.code = wch.code
+)
+
+-- ========== 最终合并输出 ==========
+SELECT 
+    gcb.code as &quot;股票代码&quot;,
+    ssm.sector_name as &quot;行业&quot;,
+    sb.code_name as &quot;股票名称&quot;,
+    gcb.date as &quot;分析日期&quot;,
+    ROUND(gcb.ma5, 3) as &quot;五周均线&quot;,
+    ROUND(gcb.ma10, 3) as &quot;十周均线&quot;,
+    ROUND(gcb.close, 3) as &quot;收盘价&quot;,
+	ROUND(gcb.low, 3) as &quot;最低价&quot;,
+    gcb.ma_diff_percent as &quot;均线差%&quot;,
+    gcb.ma5_growth_rate as &quot;五周均线增长率%&quot;,
+    ROUND((gcb.close - gcb.ma5) / gcb.ma5 * 100, 3) as &quot;价格相对五周均线%&quot;,
+    '即将金叉' as &quot;信号类型&quot;,
+    CASE 
+        WHEN gcb.ma5_growth_rate &gt; 0 AND gcb.close &gt; gcb.ma5 THEN '强势信号'
+        ELSE '一般信号'
+    END as &quot;信号强度&quot;,
+    NULL as &quot;距离上次金叉周数&quot;
+FROM golden_cross_before gcb
+LEFT JOIN stock_basic sb ON gcb.code = sb.code AND sb.status = '1'
+LEFT JOIN stock_sector_mapping ssm ON SUBSTR(sb.code, LENGTH(sb.code)-5, 6) = ssm.code AND ssm.sector_type = 'industry'
+WHERE gcb.is_before_cross = 1
+
+UNION ALL
+
+SELECT 
+    pbc.code,
+    ssm.sector_name,
+    sb.code_name,
+    pbc.date,
+    ROUND(pbc.ma5, 3),
+    ROUND(pbc.ma10, 3),
+    ROUND(pbc.close, 3),
+	ROUND(pbc.low, 3),
+    NULL,
+    ROUND((pbc.ma5 / pbc.prev_ma5 - 1) * 100, 3) as &quot;五周均线增长率%&quot;,
+    pbc.close_deviation_pct,
+    '金叉后回踩' as &quot;信号类型&quot;,
+    CASE 
+        WHEN pbc.close_deviation_pct BETWEEN -1 AND 1 THEN '强势信号'
+        ELSE '一般信号'
+    END as &quot;信号强度&quot;,
+    -- 计算距离上次金叉的周数（需要周线日期，这里简化）
+    ROUND(JULIANDAY(pbc.date) - JULIANDAY(pbc.last_cross_date)) / 7 as &quot;距离上次金叉周数&quot;
+FROM pullback_after_cross pbc
+LEFT JOIN stock_basic sb ON pbc.code = sb.code AND sb.status = '1'
+LEFT JOIN stock_sector_mapping ssm ON SUBSTR(sb.code, LENGTH(sb.code)-5, 6) = ssm.code AND ssm.sector_type = 'industry'
+WHERE pbc.is_pullback = 1
+
+ORDER BY &quot;信号类型&quot; DESC, &quot;信号强度&quot; DESC, &quot;五周均线增长率%&quot; DESC;</sql><sql name="日线回踩">DROP VIEW IF EXISTS no_daily_dead_cross_optimized;
+CREATE VIEW IF NOT EXISTS no_daily_dead_cross_optimized AS
+WITH 
+target_date AS (
+    SELECT '2026-02-12' as analysis_date
+),
+
+-- 1. 基础数据：最近60天日线
+daily_base AS (
+    SELECT *
+    FROM kline_daily
+    CROSS JOIN target_date t
+    WHERE date &gt;= DATE(t.analysis_date, '-60 days')
+      AND date &lt;= t.analysis_date
+      AND ma5 IS NOT NULL AND ma10 IS NOT NULL AND ma30 IS NOT NULL
+),
+
+-- 2. 预计算20日均量
+daily_with_ma20 AS (
+    SELECT 
+        code,
+        date,
+        close,
+        volume,
+        open,
+        low,
+        ma5,
+        ma10,
+        ma30,
+        AVG(volume) OVER (
+            PARTITION BY code 
+            ORDER BY date 
+            ROWS BETWEEN 19 PRECEDING AND CURRENT ROW
+        ) as ma20_volume
+    FROM daily_base
+),
+
+-- 3. 最新日线
+latest_daily AS (
+    SELECT d1.*
+    FROM daily_with_ma20 d1
+    JOIN (
+        SELECT code, MAX(date) as max_date
+        FROM daily_with_ma20
+        GROUP BY code
+    ) d2 ON d1.code = d2.code AND d1.date = d2.max_date
+),
+
+-- 4. 最近5个交易日是否有死叉
+recent_5d AS (
+    SELECT 
+        code,
+        date,
+        ma5,
+        ma10,
+        ROW_NUMBER() OVER (PARTITION BY code ORDER BY date DESC) as rn
+    FROM daily_base
+),
+dead_cross_5d AS (
+    SELECT 
+        code,
+        COUNT(*) as dead_cross_count
+    FROM (
+        SELECT 
+            code,
+            CASE 
+                WHEN LAG(ma5) OVER (PARTITION BY code ORDER BY date) &gt;= 
+                     LAG(ma10) OVER (PARTITION BY code ORDER BY date)
+                     AND ma5 &lt; ma10
+                THEN 1 ELSE 0
+            END as is_dead_cross
+        FROM recent_5d
+        WHERE rn &lt;= 5
+    ) t
+    WHERE is_dead_cross = 1
+    GROUP BY code
+),
+
+-- 5. 过去5天是否有缩量回调（修正版）
+recent_pullback AS (
+    SELECT 
+        d.code,
+        MAX(CASE 
+            WHEN d.volume &lt; d.ma20_volume * 0.8
+                 AND (d.close &lt; d.open OR (d.low &lt; d.close AND d.close &gt; d.open * 1.005))
+            THEN 1 ELSE 0
+        END) as has_pullback
+    FROM daily_with_ma20 d
+    CROSS JOIN target_date t
+    WHERE d.date &gt;= DATE(t.analysis_date, '-5 days')
+    GROUP BY d.code
+)
+
+-- 6. 最终查询（示例）
+SELECT 
+    d.code,
+    s.code_name,
+    ssm.sector_name,
+    d.date,
+	d.close,
+	d.low,
+    d.ma5, d.ma10, d.ma30,
+    d.close / d.ma5 as close_to_ma5,
+    rdc.dead_cross_count,
+    rp.has_pullback
+FROM latest_daily d
+LEFT JOIN dead_cross_5d rdc ON d.code = rdc.code
+LEFT JOIN recent_pullback rp ON d.code = rp.code
+LEFT JOIN stock_basic s ON d.code = s.code
+LEFT JOIN stock_sector_mapping ssm ON SUBSTR(s.code, LENGTH(s.code)-5, 6) = ssm.code AND ssm.sector_type = 'industry'
+WHERE 1=1
+  AND (rdc.dead_cross_count IS NULL OR rdc.dead_cross_count = 0)
+  AND d.ma30 &lt; d.ma5 AND d.ma30 &lt; d.ma10 AND d.ma10 &lt; d.ma5
+  AND d.low / d.ma5 BETWEEN 1.01 AND 1.05
+  AND rp.has_pullback = 1;</sql><sql name="月线回踩">DROP VIEW IF EXISTS v_monthly_pullback;
+CREATE VIEW IF NOT EXISTS v_monthly_pullback AS
+WITH 
+target_date AS (
+    SELECT '2026-02-12' AS analysis_date   -- 每日替换为实际日期
+),
+daily_base AS (
+    SELECT 
+        date,
+        code,
+        open,
+        high,
+        low,
+        close,
+        volume,
+        ma10,
+        ma30
+    FROM kline_daily
+    WHERE date = (SELECT analysis_date FROM target_date)
+),
+weekly_base AS (
+    SELECT 
+        date,
+        code,
+        ma5,
+        ma10,
+        ma30,
+        volume
+    FROM kline_weekly
+    WHERE date = (SELECT analysis_date FROM target_date)
+),
+monthly_base AS (
+    SELECT 
+        date,
+        code,
+        ma5,
+        ma10,
+        ma30,
+        low
+    FROM kline_monthly
+    WHERE date = (SELECT analysis_date FROM target_date)
+),
+avg_volume_20d AS (
+    SELECT 
+        code,
+        AVG(volume) AS avg_vol_20
+    FROM kline_daily
+    WHERE date &gt; DATE((SELECT analysis_date FROM target_date), '-20 days')
+      AND date &lt;= (SELECT analysis_date FROM target_date)
+    GROUP BY code
+)
+SELECT 
+    db.code,
+    db.date AS analysis_date,
+    db.low AS daily_low,
+    db.close AS daily_close,
+    wb.ma5 AS weekly_ma5,
+    mb.ma5 AS monthly_ma5,
+    mb.ma10 AS monthly_ma10,
+    av.avg_vol_20,
+    -- 回踩种类（最低价贴近5月线或10月线）
+    CASE 
+        WHEN db.low BETWEEN mb.ma5 * 1.01 AND mb.ma5 * 1.05 THEN '回踩5月均线'
+        WHEN db.low BETWEEN mb.ma10 * 1.01 AND mb.ma10 * 1.05 THEN '回踩10月均线'
+        ELSE NULL
+    END AS pullback_type,
+    -- 缩量确认（当日成交量 &lt; 20日均量 * 0.7）
+    CASE 
+        WHEN db.volume &lt; av.avg_vol_20 * 0.7 THEN 1 ELSE 0 
+    END AS is_shrink,
+    -- K线形态（下影线较长或收阳线）
+    CASE 
+        WHEN (db.close - db.low) / (NULLIF(db.high - db.low, 0) + 0.001) &gt; 0.5 
+          OR db.close &gt; db.open 
+        THEN 1 ELSE 0 
+    END AS is_candle_ok,
+    -- 回踩质量综合评级
+    CASE 
+        WHEN db.volume &lt; av.avg_vol_20 * 0.7 
+             AND ((db.close - db.low) / (NULLIF(db.high - db.low, 0) + 0.001) &gt; 0.5 OR db.close &gt; db.open)
+        THEN '强烈'
+        WHEN db.volume &lt; av.avg_vol_20 * 0.7 
+             OR ((db.close - db.low) / (NULLIF(db.high - db.low, 0) + 0.001) &gt; 0.5 OR db.close &gt; db.open)
+        THEN '一般'
+        ELSE '弱'
+    END AS pullback_quality
+FROM daily_base db
+LEFT JOIN weekly_base wb ON db.code = wb.code
+LEFT JOIN monthly_base mb ON db.code = mb.code
+LEFT JOIN avg_volume_20d av ON db.code = av.code
+WHERE 1=1
+  -- 周线多头排列
+  AND wb.ma5 &gt; wb.ma10 
+  AND wb.ma10 &gt; wb.ma30
+  -- 月线多头排列
+  AND mb.ma5 &gt; mb.ma10
+  -- 最低价贴近月均线（1.01~1.05倍）
+  AND ( (db.low BETWEEN mb.ma5 * 1.01 AND mb.ma5 * 1.05)
+        OR (db.low BETWEEN mb.ma10 * 1.01 AND mb.ma10 * 1.05) )
+  -- 缩量 + 良好K线形态（必须同时满足）
+  AND db.volume &lt; av.avg_vol_20 * 0.7
+  AND ( (db.close - db.low) / (NULLIF(db.high - db.low, 0) + 0.001) &gt; 0.5
+         OR db.close &gt; db.open );</sql><sql name="候选池">DROP VIEW IF EXISTS v_candidate_pool;
+CREATE VIEW IF NOT EXISTS v_candidate_pool AS
+WITH 
+target_date AS (
+    SELECT '2026-02-12' AS analysis_date   -- 每日替换为实际日期
+),
+-- 第一视图：周线信号（即将金叉 + 金叉后回踩）
+weekly_signals AS (
+    SELECT 
+        wsg.股票代码 AS code,
+        wsg.股票名称 AS stock_name,
+        wsg.行业 AS sector_name,
+        wsg.分析日期 AS analysis_date,
+        wsg.信号类型 AS weekly_signal_type,
+        wsg.信号强度 AS weekly_signal_strength
+    FROM weekly_signal_optimized wsg
+    CROSS JOIN target_date t
+    WHERE wsg.分析日期 = t.analysis_date
+),
+-- 第二视图：日线健康 + 日线回踩信号
+daily_signals AS (
+    SELECT 
+        ndd.code,
+        ndd.ma5 AS daily_ma5,
+        ndd.low AS low_price   -- 日线最低价（即监控中的 low_price）
+    FROM no_daily_dead_cross_optimized ndd
+    CROSS JOIN target_date t
+    WHERE ndd.date = t.analysis_date
+),
+-- 独立月线回踩视图
+monthly_pullback AS (
+    SELECT 
+        mp.code,
+        mp.monthly_ma5,
+        mp.monthly_ma10,
+        mp.daily_low AS low_price,   -- 这里我们统一命名为 low_price
+        mp.pullback_type,
+        mp.pullback_quality
+    FROM v_monthly_pullback mp
+    CROSS JOIN target_date t
+    WHERE mp.analysis_date = t.analysis_date
+)
+
+-- ========== 第一 + 第二 组合 ==========
+SELECT 
+    ws.code,
+    ws.stock_name,
+    ws.sector_name,
+    ws.analysis_date,
+    ws.weekly_signal_type,
+    ws.weekly_signal_strength,
+    ds.daily_ma5,
+    ds.low_price AS low_price,        -- 日线最低价
+    NULL AS monthly_ma5,             -- 月线MA5（不存在）
+    NULL AS monthly_ma10,           -- 月线MA10（不存在）
+    NULL AS pullback_type,
+    NULL AS pullback_quality,
+    'daily pullback' AS alert_type
+FROM weekly_signals ws
+JOIN daily_signals ds ON ws.code = ds.code   -- 内连接，仅保留同时满足第一和第二的记录
+
+UNION ALL
+
+-- ========== 第一 + 第三（月线回踩）组合 ==========
+SELECT 
+    ws.code,
+    ws.stock_name,
+    ws.sector_name,
+    ws.analysis_date,
+    ws.weekly_signal_type,
+    ws.weekly_signal_strength,
+    NULL AS daily_ma5,               -- 日线MA5（不存在）
+    mp.low_price AS low_price,       -- 月线回踩视图中的日线最低价（注意：这里我们仍然可以提供 low_price，来源于当日日线数据）
+    mp.monthly_ma5,
+    mp.monthly_ma10,
+    mp.pullback_type,
+    mp.pullback_quality,
+    'monthly pullback' AS alert_type
+FROM weekly_signals ws
+JOIN monthly_pullback mp ON ws.code = mp.code   -- 内连接，仅保留同时满足第一和第三的记录
+ORDER BY alert_type, weekly_signal_strength DESC, low_price;</sql><sql name="趋势完好并回踩">DROP VIEW IF EXISTS v_scheme3_final;
+CREATE VIEW IF NOT EXISTS v_scheme3_final AS
+WITH 
+target_date AS (
+    SELECT '2026-02-11' AS analysis_date   -- 每10分钟监控时改为实际日期
+),
+
+-- 1. 日线基础数据（含所需全部字段）
+daily_base AS (
+    SELECT 
+        date,
+        code,
+        open,
+        high,
+        low,
+        close,
+        volume,
+        ma10,
+        ma30
+    FROM kline_daily
+    WHERE date = (SELECT analysis_date FROM target_date)
+),
+
+-- 2. 周线数据（当前日对应的周线均线及成交量）
+weekly_base AS (
+    SELECT 
+        date,
+        code,
+        ma5,
+        ma10,
+        ma30,
+        volume
+    FROM kline_weekly
+    WHERE date = (SELECT analysis_date FROM target_date)
+),
+
+-- 3. 月线数据（当前日对应的月线均线）
+monthly_base AS (
+    SELECT 
+        date,
+        code,
+        ma5,
+        ma10,
+        ma30,
+        low
+    FROM kline_monthly
+    WHERE date = (SELECT analysis_date FROM target_date)
+),
+
+-- 4. 计算每只股票的20日均量（用于缩量判断）
+avg_volume_20d AS (
+    SELECT 
+        code,
+        AVG(volume) AS avg_vol_20
+    FROM kline_daily
+    WHERE date &gt; DATE((SELECT analysis_date FROM target_date), '-20 days')
+      AND date &lt;= (SELECT analysis_date FROM target_date)
+    GROUP BY code
+),
+
+-- 5. 核心筛选：长期趋势完好 + 月线回踩确认
+good_long_trand AS (
+    SELECT 
+        db.date  AS daily_date,
+        db.code  AS daily_code,
+        db.close AS daily_close,
+        db.open  AS daily_open,
+        db.high  AS daily_high,
+        db.low   AS daily_low,
+        db.volume,
+        db.ma10  AS daily_ma10,
+        db.ma30  AS daily_ma30,
+        wb.ma5   AS weekly_ma5,
+        wb.ma10  AS weekly_ma10,
+        wb.ma30  AS weekly_ma30,
+        wb.volume AS weekly_volume,
+        mb.ma5   AS monthly_ma5,
+        mb.ma10  AS monthly_ma10,
+        mb.ma30  AS monthly_ma30,
+        av.avg_vol_20,
+        -- 回踩种类：收盘价贴近5月线或10月线
+        CASE 
+            WHEN db.close BETWEEN mb.ma5 * 1.01 AND mb.ma5 * 1.05 THEN '回踩5月均线'
+            WHEN db.close BETWEEN mb.ma10 * 1.01 AND mb.ma10 * 1.05 THEN '回踩10月均线'
+            ELSE NULL
+        END AS pullback_type,
+        -- 缩量确认：当日成交量 &lt; 20日均量 * 0.7
+        CASE 
+            WHEN db.volume &lt; av.avg_vol_20 * 0.7 THEN 1 
+            ELSE 0 
+        END AS is_shrink,
+        -- K线形态：下影线较长（下影线/实体 &gt; 0.5）或收阳线
+        CASE 
+            WHEN (db.close - db.low) / (NULLIF(db.high - db.low, 0) + 0.001) &gt; 0.5 
+              OR db.close &gt; db.open 
+            THEN 1 
+            ELSE 0 
+        END AS is_candle_ok
+    FROM daily_base db
+    LEFT JOIN weekly_base wb ON db.code = wb.code
+    LEFT JOIN monthly_base mb ON db.code = mb.code
+    LEFT JOIN avg_volume_20d av ON db.code = av.code
+    WHERE 1=1
+      -- 周线多头排列
+      AND wb.ma5 &gt; wb.ma10 
+      AND wb.ma10 &gt; wb.ma30
+      -- 月线多头排列
+      AND mb.ma5 &gt; mb.ma10
+      -- 收盘价贴近月均线（回踩确认）
+      AND ( (db.low BETWEEN mb.ma5 * 1.01 AND mb.ma5 * 1.05)
+            OR (db.low BETWEEN mb.ma10 *1.01 AND mb.ma10 * 1.05) )
+      -- 缩量 + 良好K线形态（必须同时满足）
+      AND db.volume &lt; av.avg_vol_20 * 0.7
+      AND ( (db.close - db.low) / (NULLIF(db.high - db.low, 0) + 0.001) &gt; 0.5
+             OR db.close &gt; db.open )
+)
+
+-- ========== 最终输出 ==========
+SELECT 
+    gld.pullback_type AS &quot;回踩种类&quot;,
+    wsg.信号强度 AS &quot;周线信号强度&quot;,          -- 来自优化后的方案1视图
+    ndd.low AS &quot;最低价&quot;, -- 来自优化后的方案2视图
+	ndd.ma5 AS &quot;五日均线&quot;,
+    ssm.sector_name AS &quot;行业&quot;,
+    sb.code_name AS &quot;股票名称&quot;,
+    gld.daily_date AS &quot;分析日期&quot;,
+    gld.daily_code AS &quot;股票代码&quot;,
+    ROUND(gld.daily_close, 2) AS &quot;收盘价&quot;,
+    ROUND(gld.monthly_ma5, 2) AS &quot;五月均线&quot;,
+    ROUND(gld.monthly_ma10, 2) AS &quot;十月均线&quot;,
+    ROUND((gld.daily_close - gld.monthly_ma5) / gld.monthly_ma5 * 100, 2) AS &quot;相对五月线%&quot;,
+    ROUND((gld.daily_close - gld.monthly_ma10) / gld.monthly_ma10 * 100, 2) AS &quot;相对十月线%&quot;,
+    ROUND(gld.avg_vol_20, 0) AS &quot;20日均量&quot;,
+    gld.volume AS &quot;当日成交量&quot;,
+    ROUND(gld.volume / NULLIF(gld.avg_vol_20, 0) * 100, 2) AS &quot;成交量占比%&quot;,
+    CASE 
+        WHEN gld.is_shrink = 1 AND gld.is_candle_ok = 1 THEN '强烈'
+        WHEN gld.is_shrink = 1 OR gld.is_candle_ok = 1 THEN '一般'
+        ELSE '弱'
+    END AS &quot;回踩质量&quot;
+FROM good_long_trand gld
+LEFT JOIN stock_basic sb ON gld.daily_code = sb.code AND sb.status = '1'
+LEFT JOIN stock_sector_mapping ssm ON SUBSTR(gld.daily_code, LENGTH(gld.daily_code)-5, 6) = ssm.code AND ssm.sector_type = 'industry'
+-- ✅ 关联优化后的方案1视图：weekly_signal_optimized
+LEFT JOIN weekly_signal_optimized wsg 
+    ON gld.daily_code = wsg.股票代码 
+    AND wsg.分析日期 = gld.daily_date
+    AND wsg.信号类型 IN ('即将金叉', '金叉后回踩')  -- 可只选一种，或保留全部
+-- ✅ 关联优化后的方案2视图：no_daily_dead_cross_optimized
+LEFT JOIN no_daily_dead_cross_optimized ndd
+	ON	gld.daily_code = ndd.code
+	AND gld.daily_date = ndd.date
+WHERE 1=1
+  -- 必须同时满足三个方案的核心条件
+  AND wsg.股票代码 IS NOT NULL      -- 方案1通过（有周线信号）
+  AND ndd.code IS NOT NULL         -- 方案2通过（日线无死叉+多头）
+  AND gld.pullback_type IS NOT NULL  -- 方案3通过（月线回踩确认）
+ORDER BY &quot;行业&quot;, &quot;回踩质量&quot; DESC, &quot;成交量占比%&quot;;</sql><sql name="不在高点">DROP VIEW IF EXISTS not_high;
+CREATE VIEW IF NOT EXISTS not_high AS
+-- 使用窗口函数的最简洁版本
+WITH stock_data AS (
+    SELECT 
+        k.code,
+        s.code_name,
+        k.date,
+        k.close,
+        MAX(k.close) OVER (PARTITION BY k.code) as highest_close,
+        FIRST_VALUE(k.date) OVER (
+            PARTITION BY k.code 
+            ORDER BY k.close DESC, k.date DESC
+        ) as highest_date,
+        ROW_NUMBER() OVER (PARTITION BY k.code ORDER BY k.date DESC) as is_latest
+    FROM kline_daily k
+    JOIN stock_basic s ON k.code = s.code
+    WHERE k.close IS NOT NULL
+      AND k.tradestatus = 1
+      AND s.status = 1
+)
+SELECT 
+    code,
+    code_name,
+    date as latest_date,
+    close as latest_close,
+    highest_close,
+    highest_date,
+    ROUND((close / highest_close) * 100, 2) as price_percentage
+FROM stock_data
+WHERE is_latest = 1
+  AND close &lt; highest_close * 0.70
+ORDER BY price_percentage ASC;</sql><sql name="SQL 8*">sqlite3 data\database\BaoStockData.db
+
+SELECT sb.code_name, ssm.sector_name, kd.* FROM kline_daily kd 
+LEFT JOIN stock_sector_mapping ssm on SUBSTR(kd.code, LENGTH(kd.code)-5, 6) = ssm.code 
+LEFT JOIN stock_basic sb on kd.code = sb.code
+WHERE  kd.date = '2026-02-11' AND ssm.sector_type = 'industry'
+
+SELECT * FROM trade_details
+
+SELECT count(*) FROM kline_weekly WHERE date ='2026-02-06' 
+SELECT count(*) FROM kline_monthly WHERE  date = '2026-02-09' AND is_temporary = '1'
+SELECT * FROM kline_monthly WHERE code = 'sh.589950' date ='2026-02-06' and ma10 IS NOT NULL
+SELECT count(*) FROM kline_weekly WHERE date = '2026-02-12' AND ma5 IS NOT NULL
+DELETE FROM kline_monthly WHERE date ='2026-02-07'
+SELECT count(*) FROM kline_monthly WHERE  date ='2026-01-30' AND ma10 IS NOT NULL is_temporary = 0
+SELECT count(*) FROM kline_monthly WHERE date = '2026-02-06' AND ma10 IS NOT NULL
+SELECT COUNT(*) FROM good_trand_data;
+SELECT count (*) FROM good_trand_data
+ SELECT * FROM good_trand_data;
+ SELECT COUNT(*) FROM kline_daily WHERE date = '2026-02-06';
+SELECT * FROM v_candidate_pool
+SELECT
+            code,
+            code_name as stock_name,
+            monthly_ma5,
+            monthly_ma10,
+            '回踩5月均线' as alert_type
+        FROM good_trand_data
+        WHERE 回踩种类 = '回踩5月均线'
+
+      UNION
+            SELECT 
+            code,
+            code_name as stock_name,
+            monthly_ma5,
+            monthly_ma10,
+            '回踩10月均线' as alert_type
+        FROM good_trand_data
+        WHERE 回踩种类 = '回踩10月均线'
+		
+		
+</sql><current_tab id="7"/></tab_sql></sqlb_project>

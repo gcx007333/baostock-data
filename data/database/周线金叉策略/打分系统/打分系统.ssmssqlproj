@@ -1,0 +1,109 @@
+<?xml version="1.0"?>
+<SqlWorkbenchSqlProject xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Name="打分系统">
+  <Items>
+    <LogicalFolder Name="连接" Type="2" Sorted="true">
+      <Items>
+        <ConnectionNode Name="HCDIY-WXHGDJAUI:HCDIY-WXHGDJAUI\Administrator">
+          <Created>2026-07-22T20:45:29.6152243+08:00</Created>
+          <Type>SQL</Type>
+          <Server>HCDIY-WXHGDJAUI</Server>
+          <UserName />
+          <Authentication>Windows 身份验证</Authentication>
+          <InitialDB>BaostockData</InitialDB>
+          <LoginTimeout>30</LoginTimeout>
+          <TrustServerCertificate>True</TrustServerCertificate>
+          <HostNameInServerCertificate />
+          <EncryptionOption>True</EncryptionOption>
+          <ExecutionTimeout>0</ExecutionTimeout>
+          <ConnectionProtocol>NotSpecified</ConnectionProtocol>
+          <ApplicationName>Microsoft SQL Server Management Studio - 查询</ApplicationName>
+        </ConnectionNode>
+      </Items>
+    </LogicalFolder>
+    <LogicalFolder Name="查询" Type="0" Sorted="true">
+      <Items>
+        <FileNode Name="板块内A级股票数变化.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>板块内A级股票数变化.sql</FullPath>
+        </FileNode>
+        <FileNode Name="板块细分因子IC.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>板块细分因子IC.sql</FullPath>
+        </FileNode>
+        <FileNode Name="持仓.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>持仓.sql</FullPath>
+        </FileNode>
+        <FileNode Name="个股近期排名变化.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>个股近期排名变化.sql</FullPath>
+        </FileNode>
+        <FileNode Name="个股细分因子IC.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>个股细分因子IC.sql</FullPath>
+        </FileNode>
+        <FileNode Name="核心资金情绪为正（N=10）股票池.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>核心资金情绪为正（N=10）股票池.sql</FullPath>
+        </FileNode>
+        <FileNode Name="行业排序.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>行业排序.sql</FullPath>
+        </FileNode>
+        <FileNode Name="行业强弱.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>行业强弱.sql</FullPath>
+        </FileNode>
+        <FileNode Name="行业日排行.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>行业日排行.sql</FullPath>
+        </FileNode>
+        <FileNode Name="修改持仓.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>修改持仓.sql</FullPath>
+        </FileNode>
+        <FileNode Name="涨幅比较.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>涨幅比较.sql</FullPath>
+        </FileNode>
+        <FileNode Name="资金股价背离.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>资金股价背离.sql</FullPath>
+        </FileNode>
+        <FileNode Name="资金面良好.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>资金面良好.sql</FullPath>
+        </FileNode>
+      </Items>
+    </LogicalFolder>
+    <LogicalFolder Name="杂项" Type="3" Sorted="true">
+      <Items />
+    </LogicalFolder>
+  </Items>
+</SqlWorkbenchSqlProject>

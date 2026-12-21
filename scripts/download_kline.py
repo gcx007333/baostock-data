@@ -1,165 +1,210 @@
-# scripts/download_kline.py
+#scripts/download_kline.py
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
-Baostock K线数据下载脚本 - 命令行入口点
+下载K线数据脚本 - 支持分组模式
+详细日志通过logger写入文件，进度通过 [PROGRESS] 标记
 """
 
 import sys
 import os
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
 import argparse
-from datetime import datetime
+from datetime import datetime, timedelta
+import time
 
-# 添加项目根目录到Python路径
-current_dir = os.path.dirname(os.path.abspath(__file__))
-project_root = os.path.dirname(current_dir)
-sys.path.insert(0, project_root)
-
-try:
-    from src.data.data_downloader import BaoStockDownloader
-    from src.data.database import BaoStockDatabase
-    from src.utils.logger import logger
-except ImportError as e:
-    print(f"导入模块失败: {e}")
-    print("请确保您已经安装了项目依赖并正确设置了Python路径")
-    sys.exit(1)
+from src.data.database import BaoStockDatabase
+from src.data.data_downloader import BaoStockDownloader
+from src.utils.logger import logger
 
 def parse_args():
-    """解析命令行参数"""
-    parser = argparse.ArgumentParser(
-        description='Baostock K线数据下载工具',
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog='''
-示例:
-  python scripts/download_kline.py --code sh.600000 --end-date 2024-12-31 --frequency d
-  python scripts/download_kline.py --all-stocks --end-date 2024-12-31 --frequency d --mode incremental
-  python scripts/download_kline.py --update-basic
-        '''
-    )
-    
-    parser.add_argument('--code', type=str, 
-                       help='股票代码，如 sh.600000，不指定则下载所有股票')
-    parser.add_argument('--start-date', type=str, default=None,
-                       help='开始日期，格式：YYYY-MM-DD，增量下载时使用')
-    parser.add_argument('--end-date', type=str, 
-                       help='结束日期，格式：YYYY-MM-DD')
+    parser = argparse.ArgumentParser(description='下载K线数据')
+    parser.add_argument('--all-stocks', action='store_true')
+    parser.add_argument('--code', type=str)
+    parser.add_argument('--end-date', type=str, default=datetime.now().strftime('%Y-%m-%d'))
+    parser.add_argument('--start-date', type=str, default=None)
     parser.add_argument('--frequency', type=str, default='d',
-                       choices=['d', 'w', 'm', '5', '15', '30', '60'],
-                       help='K线频率：d=日线, w=周线, m=月线, 5=5分钟, 15=15分钟, 30=30分钟, 60=60分钟')
-    parser.add_argument('--mode', type=str, default='initial',
-                       choices=['initial', 'incremental'],
-                       help='下载模式：initial=初期下载, incremental=增量下载')
-    parser.add_argument('--all-stocks', action='store_true',
-                       help='下载所有股票数据，忽略--code参数')
-    parser.add_argument('--update-basic', action='store_true',
-                       help='更新股票基本信息')
-    parser.add_argument('--config', type=str, default='config.ini',
-                       help='配置文件路径，默认: config.ini')
-    
-    # sys.argv = ['download_kline.py',  '--all-stocks', '--end-date', '2026-02-05', '--frequency', 'm', '--mode', 'incremental']
-    
+                       choices=['d', 'w', 'm', '5', '15', '30', '60'])
+    parser.add_argument('--mode', type=str, default='incremental',
+                       choices=['initial', 'incremental'])
+    parser.add_argument('--stock-file', type=str)
+    parser.add_argument('--group-index', type=int, default=0)
+    parser.add_argument('--total-groups', type=int, default=1)
+    parser.add_argument('--single-window', action='store_true', help=argparse.SUPPRESS)
     return parser.parse_args()
 
+def load_stocks_from_file(file_path):
+    stocks = []
+    try:
+        with open(file_path, 'r', encoding='utf-8') as f:
+            for line in f:
+                code = line.strip()
+                if code and not code.startswith('#'):
+                    stocks.append(code)
+        logger.info(f"从文件加载了 {len(stocks)} 只股票")
+    except Exception as e:
+        logger.error(f"加载股票文件失败: {e}")
+    return stocks
+
+def get_stock_batches(stocks, batch_size=50):
+    for i in range(0, len(stocks), batch_size):
+        yield stocks[i:i + batch_size]
+
+def download_stock_batch(downloader, db, stock_batch, end_date, frequency, mode, start_date,
+                         batch_id, total_stocks, processed_before_batch, is_WeeklyClose=False, is_MonthlyClose=False):
+
+    success_count = 0
+    fail_count = 0
+    skip_count = 0
+
+    logger.info(f"[批{batch_id}] 开始处理 {len(stock_batch)} 只股票")
+
+    for idx, code in enumerate(stock_batch):
+        try:
+            latest_date = None
+            if mode == 'incremental' and not start_date:
+                latest_date, _ = db.get_latest_date(code, frequency)
+
+            df = downloader.download_kline(
+                code=code, end_date=end_date, frequency=frequency,
+                mode=mode, latest_date=latest_date, start_date=start_date, is_WeeklyClose=is_WeeklyClose, is_MonthlyClose=is_MonthlyClose
+            )
+
+            if df is not None and not df.empty:
+                if db.save_kline_data(df, code, frequency):
+                    success_count += 1
+                else:
+                    fail_count += 1
+            else:
+                skip_count += 1
+
+            if (idx + 1) % 10 == 0 or (idx + 1) == len(stock_batch):
+                current_total = processed_before_batch + success_count + fail_count + skip_count
+                progress_percent = (current_total / total_stocks) * 100
+                
+                logger.info(f"[批{batch_id}] {current_total}/{total_stocks} ({progress_percent:.1f}%) "
+                           f"成功:{success_count} 失败:{fail_count} 跳过:{skip_count}")
+                
+                # [PROGRESS] 标记，父进程从日志文件解析
+                print(f"[PROGRESS] {current_total}/{total_stocks} ({progress_percent:.1f}%)", flush=True)
+
+            # time.sleep(0.1)
+
+        except Exception as e:
+            fail_count += 1
+            logger.error(f"[批{batch_id}] {code} 异常: {e}")
+
+    logger.info(f"[批{batch_id}] 完成: 成功={success_count} 失败={fail_count} 跳过={skip_count}")
+    return success_count, fail_count, skip_count
+
 def main():
-    """主函数"""
     args = parse_args()
     
-    # 检查参数
-    if not args.update_basic and not args.end_date:
-        logger.error("请指定结束日期（--end-date）或使用--update-basic更新股票基本信息")
-        return
+    pid = os.getpid()
+    group_idx = args.group_index
     
-    if args.update_basic and args.all_stocks:
-        logger.error("--update-basic和--all-stocks不能同时使用")
-        return
+    if 'BAOSTOCK_GROUP_INDEX' not in os.environ:
+        os.environ['BAOSTOCK_GROUP_INDEX'] = str(group_idx)
     
-    # 创建下载器和数据库
+    from src.utils.logger import get_logger
+    logger = get_logger(process_safe=True)
+    
+    logger.info(f"进程 {pid} 启动 - 组 {group_idx}/{args.total_groups}")
+    
     db = BaoStockDatabase()
-    downloader = BaoStockDownloader()
-    downloader.set_database(db)  # 设置数据库实例
     
+    stocks = []
+    if args.stock_file:
+        stocks = load_stocks_from_file(args.stock_file)
+    elif args.all_stocks:
+        stocks = db.get_all_stocks()
+    elif args.code:
+        stocks = [args.code]
+    else:
+        logger.error("请指定 --code、--all-stocks 或 --stock-file")
+        return
+    
+    if not stocks:
+        logger.error("股票列表为空")
+        return
+    
+
+    downloader = BaoStockDownloader()
+    downloader.set_database(db)
+    if not downloader.login():
+        logger.error("登录Baostock失败")
+        return
+    fields = downloader._get_fields_by_frequency(args.frequency)
+    if not args.end_date:
+        end_date = datetime.now().strftime('%Y-%m-%d')
+    else:
+        end_date = args.end_date
+
+    logger.info(f"共 {len(stocks)} 只: {stocks[0]} ~ {stocks[-1]}")
+  
     try:
-        # 登录
-        if not downloader.login():
-            logger.error("登录失败，程序退出")
-            return
         
-        # 更新股票基本信息
-        if args.update_basic:
-            logger.info("开始更新股票基本信息")
-            basic_df = downloader.download_stock_basic()
-            if not basic_df.empty:
-                success = db.save_stock_basic(basic_df)
-                if success:
-                    logger.info(f"股票基本信息更新完成，共{len(basic_df)}条记录")
-                else:
-                    logger.error("股票基本信息保存失败")
-            else:
-                logger.warning("未获取到股票基本信息")
-            return
+        batch_size = 50
+        total_batches = (len(stocks) + batch_size - 1) // batch_size
+        logger.info(f"共 {total_batches} 批，每批 {batch_size} 只")
         
-        # 下载K线数据
-        if args.all_stocks:
-            # 下载所有股票
-            logger.info(f"开始下载所有股票的{args.frequency}数据，模式：{args.mode}")
-            success = downloader.download_all_stocks_kline(
-                start_date=args.start_date,
-                end_date=args.end_date,
-                frequency=args.frequency,
-                mode=args.mode,
-                db=db  # 传递数据库实例
-            )
-            if success:
-                logger.info("所有股票数据下载完成")
-            else:
-                logger.error("下载所有股票数据失败")
-                
-        elif args.code:
-            # 下载单只股票
-            logger.info(f"开始下载股票 {args.code} 的{args.frequency}数据")
+        total_success = 0
+        total_fail = 0
+        total_skip = 0
+        processed = 0
+        import baostock as bs
+        rs = bs.query_history_k_data_plus(
+            code='sh.000001',
+            fields=fields,
+            start_date=end_date,
+            end_date=end_date,
+            frequency=args.frequency,
+            adjustflag='3'
+        )
+
+        is_WeeklyClose = False
+        is_MonthlyClose = False   
+        if rs.error_code == '0':
+            data_list = []
+            while rs.next():
+                data_list.append(rs.get_row_data())
             
-            # 获取最新日期（如果是增量下载）
-            latest_date = None
-            latest_time = None
-            if args.mode == 'incremental':
-                latest_date, latest_time = db.get_latest_date(args.code, args.frequency)
-                if latest_date:
-                    logger.info(f"找到最新记录: {latest_date} {latest_time if latest_time else ''}")
-                else:
-                    logger.info("未找到历史记录，将进行初期下载")
+            if data_list:      
+                if args.frequency == 'w':
+                    is_WeeklyClose = True       
+                if args.frequency == 'm':
+                    is_MonthlyClose = True 
+
+        logger.info(f"是否月末is_MonthlyClose={is_MonthlyClose}, 是否周末is_WeeklyClose={is_WeeklyClose}")          
+        
+        for batch_idx, stock_batch in enumerate(get_stock_batches(stocks, batch_size)):
+            logger.info(f"开始第 {batch_idx+1}/{total_batches} 批")
             
-            # 下载数据
-            df = downloader.download_kline(
-                code=args.code,
-                start_date=args.start_date,
-                end_date=args.end_date,
-                frequency=args.frequency,
-                mode=args.mode,
-                latest_date=latest_date
+            success, fail, skip = download_stock_batch(
+                downloader, db, stock_batch,
+                args.end_date, args.frequency, args.mode, args.start_date,
+                f"{group_idx}-{batch_idx}",
+                total_stocks=len(stocks),
+                processed_before_batch=processed,
+                is_WeeklyClose=is_WeeklyClose,
+                is_MonthlyClose=is_MonthlyClose
             )
             
-            # 保存数据
-            if not df.empty:
-                success = db.save_kline_data(df, args.code, args.frequency)
-                if success:
-                    logger.info(f"股票 {args.code} 数据保存成功，共{len(df)}条记录")
-                else:
-                    logger.error(f"股票 {args.code} 数据保存失败")
-            else:
-                logger.warning(f"股票 {args.code} 无新数据")
-        else:
-            logger.error("请指定股票代码（--code）或使用--all-stocks参数")
+            total_success += success
+            total_fail += fail
+            total_skip += skip
+            processed += len(stock_batch)
+            
+            #time.sleep(1)
         
-        logger.info("数据下载任务完成")
+        logger.info(f"完成! 成功:{total_success} 失败:{total_fail} 跳过:{total_skip}")
+        print(f"[PROGRESS] {len(stocks)}/{len(stocks)} (100.0%)", flush=True)
         
-    except KeyboardInterrupt:
-        logger.info("用户中断程序")
-    except Exception as e:
-        logger.error(f"程序异常: {str(e)}", exc_info=True)
     finally:
-        # 登出
         downloader.logout()
-        # 关闭数据库
         db.close()
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

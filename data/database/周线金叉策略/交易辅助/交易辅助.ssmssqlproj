@@ -1,0 +1,91 @@
+<?xml version="1.0"?>
+<SqlWorkbenchSqlProject xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" Name="交易辅助">
+  <Items>
+    <LogicalFolder Name="连接" Type="2" Sorted="true">
+      <Items>
+        <ConnectionNode Name="HCDIY-WXHGDJAUI:HCDIY-WXHGDJAUI\Administrator">
+          <Created>2026-05-14T08:55:19.2807775+08:00</Created>
+          <Type>SQL</Type>
+          <Server>HCDIY-WXHGDJAUI</Server>
+          <UserName />
+          <Authentication>Windows 身份验证</Authentication>
+          <InitialDB>BaostockData</InitialDB>
+          <LoginTimeout>30</LoginTimeout>
+          <TrustServerCertificate>True</TrustServerCertificate>
+          <HostNameInServerCertificate />
+          <EncryptionOption>True</EncryptionOption>
+          <ExecutionTimeout>0</ExecutionTimeout>
+          <ConnectionProtocol>NotSpecified</ConnectionProtocol>
+          <ApplicationName>Microsoft SQL Server Management Studio - 查询</ApplicationName>
+        </ConnectionNode>
+      </Items>
+    </LogicalFolder>
+    <LogicalFolder Name="查询" Type="0" Sorted="true">
+      <Items>
+        <FileNode Name="持仓编辑.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>持仓编辑.sql</FullPath>
+        </FileNode>
+        <FileNode Name="底背离判定.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>底背离判定.sql</FullPath>
+        </FileNode>
+        <FileNode Name="交易分析.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>交易分析.sql</FullPath>
+        </FileNode>
+        <FileNode Name="交易分析_打分.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>交易分析_打分.sql</FullPath>
+        </FileNode>
+        <FileNode Name="交易分析_交易.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>交易分析_交易.sql</FullPath>
+        </FileNode>
+        <FileNode Name="交易分析_信号.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>交易分析_信号.sql</FullPath>
+        </FileNode>
+        <FileNode Name="交易分析_周线.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>交易分析_周线.sql</FullPath>
+        </FileNode>
+        <FileNode Name="实盘持仓分析.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>实盘持仓分析.sql</FullPath>
+        </FileNode>
+        <FileNode Name="数据初期化.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>数据初期化.sql</FullPath>
+        </FileNode>
+        <FileNode Name="信号过滤.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>信号过滤.sql</FullPath>
+        </FileNode>
+      </Items>
+    </LogicalFolder>
+    <LogicalFolder Name="杂项" Type="3" Sorted="true">
+      <Items />
+    </LogicalFolder>
+  </Items>
+</SqlWorkbenchSqlProject>

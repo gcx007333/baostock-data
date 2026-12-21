@@ -253,20 +253,21 @@ class RealtimeMonitor:
                         alerts_sent += 1
                         self.stats['notifications_sent_total'] += 1
                         
-                        # 记录到数据库
+                         # 记录到数据库
                         notification_record = {
-                            'stock_code': stock_code,
-                            'stock_name': alert_data.get('stock_name'),
-                            'alert_date': alert_data['alert_date'],
-                            'alert_type': alert_type,
-                            'trigger_price': alert_data.get('trigger_price'),
-                            'current_price': alert_data.get('current_price'),
-                            'current_low': alert_data.get('current_low'),
-                            'monthly_ma5': alert_data.get('monthly_ma5'),
-                            'monthly_ma10': alert_data.get('monthly_ma10'),
-                            'notified_via': alert_data.get('notified_via', 'unknown'),
-                            'notes': alert_data.get('alert_reason', '')
-                        }
+                                                    'stock_code': stock_code,
+                                                    'stock_name': alert_data.get('stock_name'),
+                                                    'alert_date': alert_data['alert_date'],
+                                                    'alert_type': alert_type,
+                                                    'trigger_price': alert_data.get('trigger_price'),
+                                                    'current_price': alert_data.get('current_price'),
+                                                    'daily_ma5': alert_data.get('daily_ma5'),
+                                                    'break_pct': alert_data.get('break_pct'),
+                                                    'total_score': alert_data.get('total_score'),
+                                                    'low_date': alert_data.get('low_date'),
+                                                    'notified_via': alert_data.get('notified_via', 'unknown'),
+                                                    'notes': alert_data.get('alert_reason', '')
+                                                }
                         
                         self.db_helper.record_notification(notification_record)
                         

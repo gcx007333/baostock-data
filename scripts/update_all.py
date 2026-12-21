@@ -175,18 +175,13 @@ def main():
             "allow_failure": True
         },
         {
-            "description": "[4/6] 更新日K线均线指标",
-            "command": "python scripts/update_indicators.py --frequency d --mode efficient",
+            "description": "[4/6] 更新K线均线指标",
+            "command": "python scripts/update_indicators.py --all-frequencies --indicator macd --mode incremental",
             "allow_failure": True
         },
         {
-            "description": "[5/6] 更新周K线均线指标",
-            "command": "python scripts/update_indicators.py --frequency w --mode efficient",
-            "allow_failure": True
-        },
-        {
-            "description": "[6/6] 更新月K线均线指标",
-            "command": "python scripts/update_indicators.py --frequency m --mode efficient",
+            "description": "[5/6] 更新周macd指标",
+            "command": "python scripts/update_indicators.py --all-frequencies --indicator ma --mode incremental",
             "allow_failure": True
         }
     ]

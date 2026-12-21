@@ -1,0 +1,38 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Default" />
+    <Platform Name="Default" />
+  </Configurations>
+  <Project Path="D:/projects/Baostock-data/data/database/周线金叉策略/交易辅助/交易辅助.ssmssqlproj" Type="4f2e2c19-372f-40d8-9fa7-9d2138c6997a">
+    <Platform Project="?" />
+    <Build Project="false" />
+  </Project>
+  <Project Path="D:/projects/Baostock-data/data/database/周线金叉策略/周线金叉策略/周线金叉策略.ssmssqlproj" Type="4f2e2c19-372f-40d8-9fa7-9d2138c6997a">
+    <Platform Project="?" />
+    <Build Project="false" />
+  </Project>
+  <Project Path="D:/projects/Baostock-data/data/database/周线金叉策略/周线高7/周线高7.ssmssqlproj" Type="4f2e2c19-372f-40d8-9fa7-9d2138c6997a">
+    <Platform Project="?" />
+    <Build Project="false" />
+  </Project>
+  <Project Path="D:/projects/Baostock-data/data/database/周线金叉策略/底背离/底背离.ssmssqlproj" Type="4f2e2c19-372f-40d8-9fa7-9d2138c6997a">
+    <Platform Project="?" />
+    <Build Project="false" />
+  </Project>
+  <Project Path="D:/projects/Baostock-data/data/database/周线金叉策略/打分系统/打分系统.ssmssqlproj" Type="4f2e2c19-372f-40d8-9fa7-9d2138c6997a">
+    <Platform Project="?" />
+    <Build Project="false" />
+  </Project>
+  <Project Path="D:/projects/Baostock-data/data/database/周线金叉策略/数据初期化/数据初期化.ssmssqlproj" Type="4f2e2c19-372f-40d8-9fa7-9d2138c6997a">
+    <Platform Project="?" />
+    <Build Project="false" />
+  </Project>
+  <Project Path="D:/projects/Baostock-data/data/database/周线金叉策略/缩量下跌抢反弹/缩量下跌抢反弹.ssmssqlproj" Type="4f2e2c19-372f-40d8-9fa7-9d2138c6997a">
+    <Platform Project="?" />
+    <Build Project="false" />
+  </Project>
+  <Project Path="D:/projects/Baostock-data/data/database/周线金叉策略/量化因子标准化重构/量化因子标准化重构.ssmssqlproj" Type="4f2e2c19-372f-40d8-9fa7-9d2138c6997a">
+    <Platform Project="?" />
+    <Build Project="false" />
+  </Project>
+</Solution>

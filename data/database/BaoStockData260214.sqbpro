@@ -1,0 +1,813 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="BaoStockData.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="21352"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="alert_notifications" custom_title="0" dock_id="10" table="4,19:mainalert_notifications"/><dock_state state="000000ff00000000fd00000001000000020000064300000394fc010000000bfc00000000000004530000000000fffffffa000000000100000002fb000000160064006f0063006b00420072006f00770073006500310100000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500320100000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500330100000000ffffffff0000000000000000fc00000000000004530000000000fffffffa000000000100000007fb000000180064006f0063006b00420072006f007700730065003100310000000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003100320000000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003100330000000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003100340000000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003100350000000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003100360000000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003100370100000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003200360100000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003200370100000000ffffffff0000000000000000fc00000000000004530000000000fffffffa000000000100000004fb000000180064006f0063006b00420072006f007700730065003200380100000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003200390000000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500340000000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500350100000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500380000000000000004530000000000000000fc00000000000002800000000000fffffffa000000000100000004fb000000160064006f0063006b00420072006f00770073006500380100000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500390100000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500360100000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500370100000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500390100000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500370100000000ffffffff0000000000000000fb000000180064006f0063006b00420072006f007700730065003100300100000000000006430000012100ffffff000006430000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings><table schema="main" name="alert_notifications" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_" freeze_columns="0"><sort/><column_widths><column index="1" value="23"/><column index="2" value="78"/><column index="3" value="156"/><column index="4" value="85"/><column index="5" value="78"/><column index="6" value="109"/><column index="7" value="83"/><column index="8" value="78"/><column index="9" value="85"/><column index="10" value="101"/><column index="11" value="210"/><column index="12" value="77"/><column index="13" value="48"/><column index="14" value="293"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table></browse_table_settings></tab_browse><tab_sql><sql name="周线金叉策略">WITH 
+target_date AS (
+    SELECT '2026-01-30' as analysis_date
+),
+
+-- 1. 周线LAG（用于周线金叉判断）
+week_with_lag AS (
+    SELECT 
+        code,
+        date,
+        ma5,
+        ma10,
+        close,
+        low,
+        volume,
+        turn,
+        LAG(ma5) OVER (PARTITION BY code ORDER BY date) as prev_ma5,
+        LAG(ma10) OVER (PARTITION BY code ORDER BY date) as prev_ma10,
+        LAG(volume) OVER (PARTITION BY code ORDER BY date) as prev_volume
+    FROM kline_weekly
+    WHERE ma5 IS NOT NULL AND ma10 IS NOT NULL
+),
+
+-- 2. 目标周数据
+current_week AS (
+    SELECT *
+    FROM week_with_lag
+    WHERE date = (SELECT analysis_date FROM target_date)
+),
+
+-- 3. 计算股票过去20个交易日涨幅（通过行号）
+stock_ret_20d AS (
+    SELECT 
+        today.code,
+        today.close / NULLIF(prev.close, 0) - 1 AS ret_20d
+    FROM (
+        SELECT code, close, date,
+               ROW_NUMBER() OVER (PARTITION BY code ORDER BY date DESC) as rn
+        FROM kline_daily
+        WHERE date &lt;= (SELECT analysis_date FROM target_date)
+    ) today
+    LEFT JOIN (
+        SELECT code, close,
+               ROW_NUMBER() OVER (PARTITION BY code ORDER BY date DESC) as rn
+        FROM kline_daily
+        WHERE date &lt;= (SELECT analysis_date FROM target_date)
+    ) prev ON today.code = prev.code AND prev.rn = today.rn + 20
+    WHERE today.rn = 1
+),
+
+-- 4. 计算指数过去20个交易日涨幅（上证）
+index_ret_sh AS (
+    SELECT 
+        'sh' as market,
+        today.close / NULLIF(prev.close, 0) - 1 AS ret_20d
+    FROM (
+        SELECT close, ROW_NUMBER() OVER (ORDER BY date DESC) as rn
+        FROM kline_daily
+        WHERE code = 'sh.000001' AND date &lt;= (SELECT analysis_date FROM target_date)
+    ) today
+    LEFT JOIN (
+        SELECT close, ROW_NUMBER() OVER (ORDER BY date DESC) as rn
+        FROM kline_daily
+        WHERE code = 'sh.000001' AND date &lt;= (SELECT analysis_date FROM target_date)
+    ) prev ON prev.rn = today.rn + 20
+    WHERE today.rn = 1
+),
+
+-- 5. 计算指数过去20个交易日涨幅（深证）
+index_ret_sz AS (
+    SELECT 
+        'sz' as market,
+        today.close / NULLIF(prev.close, 0) - 1 AS ret_20d
+    FROM (
+        SELECT close, ROW_NUMBER() OVER (ORDER BY date DESC) as rn
+        FROM kline_daily
+        WHERE code = 'sz.399001' AND date &lt;= (SELECT analysis_date FROM target_date)
+    ) today
+    LEFT JOIN (
+        SELECT close, ROW_NUMBER() OVER (ORDER BY date DESC) as rn
+        FROM kline_daily
+        WHERE code = 'sz.399001' AND date &lt;= (SELECT analysis_date FROM target_date)
+    ) prev ON prev.rn = today.rn + 20
+    WHERE today.rn = 1
+),
+
+-- 6. 合并指数数据
+index_ret_20d AS (
+    SELECT * FROM index_ret_sh
+    UNION ALL
+    SELECT * FROM index_ret_sz
+),
+
+-- 7. 计算“即将金叉”信号
+golden_cross_before AS (
+    SELECT 
+        cw.code,
+        cw.date,
+        cw.ma5,
+        cw.ma10,
+        cw.close,
+        cw.low,
+        cw.volume,
+        cw.prev_ma5,
+        cw.prev_ma10,
+        -- 金叉前条件：本周 ma5 &gt;= ma10*0.99 且 上周 ma5 &lt; ma10*0.99
+        CASE 
+            WHEN cw.ma5 &gt;= cw.ma10 * 0.99 
+                 AND cw.prev_ma5 &lt; cw.prev_ma10 * 0.99
+            THEN 1 ELSE 0 
+        END as is_before_cross,
+        ROUND((cw.ma5 - cw.ma10) / cw.ma10 * 100, 3) as ma_diff_percent,
+        ROUND((cw.ma5 - cw.prev_ma5) / NULLIF(cw.prev_ma5, 0) * 100, 3) as ma5_growth_rate
+    FROM current_week cw
+),
+
+-- 8. 合并数据
+final_candidates AS (
+    SELECT 
+        gcb.*,
+        sr.ret_20d as stock_ret_20d,
+        CASE 
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sh' THEN ir_sh.ret_20d
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sz' THEN ir_sz.ret_20d
+            ELSE NULL
+        END as index_ret_20d
+    FROM golden_cross_before gcb
+    LEFT JOIN stock_ret_20d sr ON gcb.code = sr.code
+    LEFT JOIN (SELECT ret_20d FROM index_ret_20d WHERE market = 'sh') ir_sh ON 1=1
+    LEFT JOIN (SELECT ret_20d FROM index_ret_20d WHERE market = 'sz') ir_sz ON 1=1
+    WHERE gcb.is_before_cross = 1   -- 只保留即将金叉
+)
+
+-- 最终输出：只保留一般信号且跑赢大盘
+SELECT 
+    fc.code,
+	sb.stock_name,
+    fc.date,
+    fc.ma5,
+    fc.ma10,
+    fc.close,
+    fc.low,
+    fc.ma_diff_percent,
+    fc.ma5_growth_rate,
+    ROUND((fc.close - fc.ma5) / fc.ma5 * 100, 3) as price_to_ma5_pct,
+    '即将金叉' as signal_type,
+    -- 信号强度：ma5_growth_rate&gt;0且收盘价&gt;ma5为强势，否则为一般
+    CASE 
+        WHEN fc.ma5_growth_rate &gt; 0 AND fc.close &gt; fc.ma5 THEN '强势信号'
+        ELSE '一般信号'
+    END as signal_strength,
+    NULL as distance_last_cross,
+    fc.stock_ret_20d,
+    fc.index_ret_20d,
+    CASE 
+        WHEN fc.stock_ret_20d &gt; fc.index_ret_20d THEN 1 
+        ELSE 0 
+    END as beat_index
+FROM final_candidates fc
+LEFT JOIN stock_basic sb ON fc.code = sb.code
+WHERE 1=1
+  AND signal_strength = '一般信号'                     -- 只取一般信号
+  AND fc.stock_ret_20d &gt; fc.index_ret_20d                 -- 跑赢大盘
+  AND fc.stock_ret_20d IS NOT NULL
+  AND fc.index_ret_20d IS NOT NULL;</sql><sql name="预备表*">-- 创建表
+CREATE TABLE IF NOT EXISTS daily_ret_20d (
+    code TEXT,
+    date TEXT,
+    ret_20d REAL,
+    PRIMARY KEY (code, date)
+);
+
+-- 创建索引加速关联
+CREATE INDEX IF NOT EXISTS idx_daily_ret_code_date ON daily_ret_20d(code, date);
+
+-- 首次全量计算（可能耗时，但只需执行一次）
+INSERT OR REPLACE INTO daily_ret_20d (code, date, ret_20d)
+SELECT 
+    code,
+    date,
+    close / NULLIF(LAG(close, 20) OVER (PARTITION BY code ORDER BY date), 0) - 1 AS ret_20d
+FROM kline_daily
+WHERE close IS NOT NULL;
+
+
+-- 获取最新日期（假设为当日）
+INSERT OR REPLACE INTO daily_ret_20d (code, date, ret_20d)
+SELECT 
+    code,
+    date,
+    close / NULLIF(LAG(close, 20) OVER (PARTITION BY code ORDER BY date), 0) - 1 AS ret_20d
+FROM kline_daily
+WHERE date = '2026-02-26'   -- 传入起始日期和结束日期
+  AND close IS NOT NULL;
+  
+  SELECT * FROM daily_ret_20d WHERE date='2026-02-25'
+  
+</sql><sql name="周线金叉策略加市场过滤">WITH 
+target_date AS (
+    SELECT '2026-02-13' as analysis_date
+),
+
+-- 1. 周线LAG（用于周线金叉判断，数据量小无需预计算）
+week_with_lag AS (
+    SELECT 
+        code,
+        date,
+        ma5,
+        ma10,
+        close,
+        low,
+        volume,
+        turn,
+        LAG(ma5) OVER (PARTITION BY code ORDER BY date) as prev_ma5,
+        LAG(ma10) OVER (PARTITION BY code ORDER BY date) as prev_ma10,
+        LAG(volume) OVER (PARTITION BY code ORDER BY date) as prev_volume
+    FROM kline_weekly
+    WHERE ma5 IS NOT NULL AND ma10 IS NOT NULL
+),
+
+current_week AS (
+    SELECT *
+    FROM week_with_lag
+    WHERE date = (SELECT analysis_date FROM target_date)
+),
+
+-- 2. 从预计算表获取股票20日涨幅
+stock_ret AS (
+    SELECT code, ret_20d
+    FROM daily_ret_20d
+    CROSS JOIN target_date t
+    WHERE date = t.analysis_date
+),
+
+-- 3. 获取指数20日涨幅（同样从预计算表获取）
+index_ret_sh AS (
+    SELECT ret_20d
+    FROM daily_ret_20d
+    CROSS JOIN target_date t
+    WHERE code = 'sh.000001' AND date = t.analysis_date
+),
+index_ret_sz AS (
+    SELECT ret_20d
+    FROM daily_ret_20d
+    CROSS JOIN target_date t
+    WHERE code = 'sz.399001' AND date = t.analysis_date
+),
+
+-- 4. 获取指数当日收盘价和30日均线（直接从kline_daily取，单行很快）
+index_sh_today AS (
+    SELECT close, ma30
+    FROM kline_daily
+    WHERE code = 'sh.000001' AND date = (SELECT analysis_date FROM target_date)
+),
+index_sz_today AS (
+    SELECT close, ma30
+    FROM kline_daily
+    WHERE code = 'sz.399001' AND date = (SELECT analysis_date FROM target_date)
+),
+
+-- 5. 计算“即将金叉”信号
+golden_cross_before AS (
+    SELECT 
+        cw.code,
+        cw.date,
+        cw.ma5,
+        cw.ma10,
+        cw.close,
+        cw.low,
+        cw.volume,
+        cw.prev_ma5,
+        cw.prev_ma10,
+        CASE 
+            WHEN cw.ma5 &gt;= cw.ma10 * 0.99 
+                 AND cw.prev_ma5 &lt; cw.prev_ma10 * 0.99
+            THEN 1 ELSE 0 
+        END as is_before_cross,
+        ROUND((cw.ma5 - cw.ma10) / cw.ma10 * 100, 3) as ma_diff_percent,
+        ROUND((cw.ma5 - cw.prev_ma5) / NULLIF(cw.prev_ma5, 0) * 100, 3) as ma5_growth_rate
+    FROM current_week cw
+),
+
+-- 6. 合并数据
+final_candidates AS (
+    SELECT 
+        gcb.*,
+        sr.ret_20d as stock_ret_20d,
+        CASE 
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sh' THEN ir_sh.ret_20d
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sz' THEN ir_sz.ret_20d
+            ELSE NULL
+        END as index_ret_20d,
+        CASE 
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sh' THEN ish.close
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sz' THEN isz.close
+            ELSE NULL
+        END as index_close,
+        CASE 
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sh' THEN ish.ma30
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sz' THEN isz.ma30
+            ELSE NULL
+        END as index_ma30
+    FROM golden_cross_before gcb
+    LEFT JOIN stock_ret sr ON gcb.code = sr.code
+    LEFT JOIN index_ret_sh ir_sh ON 1=1
+    LEFT JOIN index_ret_sz ir_sz ON 1=1
+    CROSS JOIN index_sh_today ish
+    CROSS JOIN index_sz_today isz
+    WHERE gcb.is_before_cross = 1
+)
+
+-- 最终输出
+SELECT 
+	sb.code_name,
+    fc.code,
+    fc.date,
+    fc.ma5,
+    fc.ma10,
+    fc.close,
+    fc.low,
+    fc.ma_diff_percent,
+    fc.ma5_growth_rate,
+    ROUND((fc.close - fc.ma5) / fc.ma5 * 100, 3) as price_to_ma5_pct,
+    '即将金叉' as signal_type,
+    CASE 
+        WHEN fc.ma5_growth_rate &gt; 0 AND fc.close &gt; fc.ma5 THEN '强势信号'
+        ELSE '一般信号'
+    END as signal_strength,
+    NULL as distance_last_cross,
+    fc.stock_ret_20d,
+    fc.index_ret_20d,
+    fc.index_close,
+    fc.index_ma30,
+    CASE 
+        WHEN fc.stock_ret_20d &gt; fc.index_ret_20d THEN 1 
+        ELSE 0 
+    END as beat_index
+FROM final_candidates fc 
+LEFT JOIN stock_basic sb ON sb.code = fc.code
+WHERE 1=1
+  AND fc.ma10 &lt; fc. prev_ma10
+  AND signal_strength = '一般信号'
+  AND fc.stock_ret_20d &gt; fc.index_ret_20d
+  AND fc.stock_ret_20d IS NOT NULL
+  AND fc.index_ret_20d IS NOT NULL
+  -- 市场过滤：指数 &gt; 30日均线
+  --AND fc.index_close &gt; fc.index_ma30
+  -- 股票过滤
+  AND fc.code NOT LIKE 'sh.688%'
+  AND fc.code NOT LIKE 'sz.300%'
+  AND fc.close &lt; 100;</sql><sql name="周线K现金差-MACD死叉*">WITH 
+target_date AS (
+    SELECT '2026-02-26' as analysis_date
+),
+
+-- 1. 周线LAG（用于周线金叉判断，数据量小无需预计算）
+week_with_lag AS (
+    SELECT 
+        code,
+        date,
+        ma5,
+        ma10,
+		ma30,
+		open,
+        close,
+		high,
+        low,
+        volume,
+        turn,
+		dif,
+		dea,
+		macd,
+        LAG(ma5) OVER (PARTITION BY code ORDER BY date) as prev_ma5,
+        LAG(ma10) OVER (PARTITION BY code ORDER BY date) as prev_ma10,
+        LAG(volume) OVER (PARTITION BY code ORDER BY date) as prev_volume,
+		LAG(dif) OVER (PARTITION BY code ORDER BY date) as prev_dif,    -- 前一周dif
+        LAG(dea) OVER (PARTITION BY code ORDER BY date) as prev_dea,    -- 前一周dea
+        LAG(macd) OVER (PARTITION BY code ORDER BY date) as prev_macd,   -- 前一周macd柱
+		LAG(close) OVER (PARTITION BY code ORDER BY date) as prev_close,
+		LAG(open) OVER (PARTITION BY code ORDER BY date) as prev_open,
+		LAG(high) OVER (PARTITION BY code ORDER BY date) as prev_high,
+		LAG(low) OVER (PARTITION BY code ORDER BY date) as prev_low
+    FROM kline_weekly
+    WHERE ma5 IS NOT NULL AND ma10 IS NOT NULL
+),
+
+current_week AS (
+    SELECT *
+    FROM week_with_lag
+    WHERE date = (SELECT analysis_date FROM target_date)
+),
+
+-- 2. 从预计算表获取股票20日涨幅
+stock_ret AS (
+    SELECT code, ret_20d
+    FROM daily_ret_20d
+    CROSS JOIN target_date t
+    WHERE date = t.analysis_date
+),
+
+-- 3. 获取指数20日涨幅（同样从预计算表获取）
+index_ret_sh AS (
+    SELECT ret_20d
+    FROM daily_ret_20d
+    CROSS JOIN target_date t
+    WHERE code = 'sh.000001' AND date = t.analysis_date
+),
+index_ret_sz AS (
+    SELECT ret_20d
+    FROM daily_ret_20d
+    CROSS JOIN target_date t
+    WHERE code = 'sz.399001' AND date = t.analysis_date
+),
+
+-- 4. 获取指数当日收盘价和30日均线（直接从kline_daily取，单行很快）
+index_sh_today AS (
+    SELECT close, ma30
+    FROM kline_daily
+    WHERE code = 'sh.000001' AND date = (SELECT analysis_date FROM target_date)
+),
+index_sz_today AS (
+    SELECT close, ma30
+    FROM kline_daily
+    WHERE code = 'sz.399001' AND date = (SELECT analysis_date FROM target_date)
+),
+
+-- 5. 计算“即将金叉”信号
+golden_cross_before AS (
+    SELECT 
+        cw.code,
+        cw.date,
+        cw.ma5,
+        cw.ma10,
+		cw.ma30,
+        cw.close,
+        cw.low,
+		cw.high,
+        cw.volume,
+        cw.prev_ma5,
+        cw.prev_ma10,
+		cw.dif,
+        cw.dea,
+        cw.prev_dif,
+        cw.prev_dea,
+        CASE 
+            WHEN cw.ma5 &gt;= cw.ma10 * 0.99 
+                 AND cw.prev_ma5 &lt; cw.prev_ma10 * 0.99
+            THEN 1 ELSE 0 
+        END as is_before_cross,
+		-- MACD即将死叉判断（1表示有死叉风险，需排除）
+        CASE 
+            WHEN cw.dif &lt;= cw.prev_dif AND cw.dea &gt;= cw.prev_dea THEN 1  -- 即将死叉（差值小且dif下降）
+            ELSE 0 
+        END as is_macd_death_risk,	
+		-- 异常波动
+		CASE 
+		    WHEN (cw.high - cw.low)/cw.close &gt; 0.1 AND cw.open &gt; cw.close THEN 1
+			ELSE 0
+		END as is_irregular_wave,
+		-- 连续下跌并创新低
+		CASE
+			WHEN cw.prev_open &gt; cw.prev_close 
+			 AND cw.open &lt; cw.close 
+			 AND cw.close &lt; cw.prev_close
+			THEN 1
+			ELSE 0
+		END as is_continuous_fall,
+		-- 收在均线下
+		CASE
+			WHEN cw.close &lt; cw.ma5*0.98
+			THEN 1
+			ELSE 0
+		END as is_under_ma5,
+		-- 低价股
+		CASE
+			WHEN cw.close &lt; 4 
+			THEN 1
+			ELSE 0
+		END as is_cheep,
+        ROUND((cw.ma5 - cw.ma10) / cw.ma10 * 100, 3) as ma_diff_percent,
+        ROUND((cw.ma5 - cw.prev_ma5) / NULLIF(cw.prev_ma5, 0) * 100, 3) as ma5_growth_rate
+    FROM current_week cw
+),
+
+-- 6. 合并数据
+final_candidates AS (
+    SELECT 
+        gcb.*,
+        sr.ret_20d as stock_ret_20d,
+        CASE 
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sh' THEN ir_sh.ret_20d
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sz' THEN ir_sz.ret_20d
+            ELSE NULL
+        END as index_ret_20d,
+        CASE 
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sh' THEN ish.close
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sz' THEN isz.close
+            ELSE NULL
+        END as index_close,
+        CASE 
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sh' THEN ish.ma30
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sz' THEN isz.ma30
+            ELSE NULL
+        END as index_ma30
+    FROM golden_cross_before gcb
+    LEFT JOIN stock_ret sr ON gcb.code = sr.code
+    LEFT JOIN index_ret_sh ir_sh ON 1=1
+    LEFT JOIN index_ret_sz ir_sz ON 1=1
+    CROSS JOIN index_sh_today ish
+    CROSS JOIN index_sz_today isz
+    WHERE gcb.is_before_cross = 1
+	  AND gcb.is_macd_death_risk = 0       -- **新增：排除MACD有死叉风险的股票**
+	  AND gcb.is_irregular_wave = 0
+	  AND gcb.is_continuous_fall = 0
+	  AND gcb.is_under_ma5 = 0
+	  AND gcb.is_cheep = 0
+)
+
+-- 最终输出
+SELECT 
+	sb.code_name,
+    fc.code,
+    fc.date,
+    fc.ma5,
+    fc.ma10,
+    fc.close,
+    fc.low,
+    fc.ma_diff_percent,
+    fc.ma5_growth_rate,
+    ROUND((fc.close - fc.ma5) / fc.ma5 * 100, 3) as price_to_ma5_pct,
+    '即将金叉' as signal_type,
+    CASE 
+        WHEN fc.ma5_growth_rate &gt; 0 AND fc.close &gt; fc.ma5 THEN '强势信号'
+        ELSE '一般信号'
+    END as signal_strength,
+    NULL as distance_last_cross,
+    fc.stock_ret_20d,
+    fc.index_ret_20d,
+    fc.index_close,
+    fc.index_ma30,
+    CASE 
+        WHEN fc.stock_ret_20d &gt; fc.index_ret_20d THEN 1 
+        ELSE 0 
+    END as beat_index
+FROM final_candidates fc 
+LEFT JOIN stock_basic sb ON sb.code = fc.code
+WHERE 1=1
+  AND sb.code_name NOT Like '%ST%'
+  AND fc.ma10 &lt; fc. prev_ma10
+  AND signal_strength = '一般信号'
+  AND fc.stock_ret_20d &gt; fc.index_ret_20d
+  AND fc.stock_ret_20d IS NOT NULL
+  AND fc.index_ret_20d IS NOT NULL
+  -- 市场过滤：指数 &gt; 30日均线
+  --AND fc.index_close &gt; fc.index_ma30
+  -- 股票过滤
+  AND fc.code NOT LIKE 'sh.688%'
+  AND fc.code NOT LIKE 'sz.300%'
+  AND fc.code NOT LIKE 'sz.399%';</sql><sql name="追加RSI底背离*">WITH 
+target_date AS (
+    SELECT '2026-02-26' as analysis_date
+),
+
+-- 1. 周线LAG（用于周线金叉判断，数据量小无需预计算）
+week_with_lag AS (
+    SELECT 
+        code,
+        date,
+        ma5,
+        ma10,
+		ma30,
+		open,
+        close,
+		high,
+        low,
+        volume,
+        turn,
+		dif,
+		dea,
+		macd,
+        LAG(ma5) OVER (PARTITION BY code ORDER BY date) as prev_ma5,
+        LAG(ma10) OVER (PARTITION BY code ORDER BY date) as prev_ma10,
+        LAG(volume) OVER (PARTITION BY code ORDER BY date) as prev_volume,
+		LAG(dif) OVER (PARTITION BY code ORDER BY date) as prev_dif,    -- 前一周dif
+        LAG(dea) OVER (PARTITION BY code ORDER BY date) as prev_dea,    -- 前一周dea
+        LAG(macd) OVER (PARTITION BY code ORDER BY date) as prev_macd,   -- 前一周macd柱
+		LAG(close) OVER (PARTITION BY code ORDER BY date) as prev_close,
+		LAG(open) OVER (PARTITION BY code ORDER BY date) as prev_open,
+		LAG(high) OVER (PARTITION BY code ORDER BY date) as prev_high,
+		LAG(low) OVER (PARTITION BY code ORDER BY date) as prev_low
+    FROM kline_weekly
+    WHERE ma5 IS NOT NULL AND ma10 IS NOT NULL
+),
+
+current_week AS (
+    SELECT *
+    FROM week_with_lag
+    WHERE date = (SELECT analysis_date FROM target_date)
+),
+
+-- 2. 从预计算表获取股票20日涨幅
+stock_ret AS (
+    SELECT code, ret_20d
+    FROM daily_ret_20d
+    CROSS JOIN target_date t
+    WHERE date = t.analysis_date
+),
+
+-- 3. 获取指数20日涨幅（同样从预计算表获取）
+index_ret_sh AS (
+    SELECT ret_20d
+    FROM daily_ret_20d
+    CROSS JOIN target_date t
+    WHERE code = 'sh.000001' AND date = t.analysis_date
+),
+index_ret_sz AS (
+    SELECT ret_20d
+    FROM daily_ret_20d
+    CROSS JOIN target_date t
+    WHERE code = 'sz.399001' AND date = t.analysis_date
+),
+
+-- 4. 获取指数当日收盘价和30日均线（直接从kline_daily取，单行很快）
+index_sh_today AS (
+    SELECT close, ma30
+    FROM kline_daily
+    WHERE code = 'sh.000001' AND date = (SELECT analysis_date FROM target_date)
+),
+index_sz_today AS (
+    SELECT close, ma30
+    FROM kline_daily
+    WHERE code = 'sz.399001' AND date = (SELECT analysis_date FROM target_date)
+),
+
+-- 5. 计算“即将金叉”信号
+golden_cross_before AS (
+    SELECT 
+        cw.code,
+        cw.date,
+        cw.ma5,
+        cw.ma10,
+		cw.ma30,
+        cw.close,
+        cw.low,
+		cw.high,
+        cw.volume,
+        cw.prev_ma5,
+        cw.prev_ma10,
+		cw.dif,
+        cw.dea,
+        cw.prev_dif,
+        cw.prev_dea,
+        CASE 
+            WHEN cw.ma5 &gt;= cw.ma10 * 0.99 
+                 AND cw.prev_ma5 &lt; cw.prev_ma10 * 0.99
+            THEN 1 ELSE 0 
+        END as is_before_cross,
+		-- MACD即将死叉判断（1表示有死叉风险，需排除）
+        CASE 
+            WHEN cw.dif &lt;= cw.prev_dif AND cw.dea &gt;= cw.prev_dea THEN 1  -- 即将死叉（差值小且dif下降）
+            ELSE 0 
+        END as is_macd_death_risk,	
+		-- 异常波动
+		CASE 
+		    WHEN (cw.high - cw.low)/cw.close &gt; 0.1 AND cw.open &gt; cw.close THEN 1
+			ELSE 0
+		END as is_irregular_wave,
+		-- 连续下跌并创新低
+		CASE
+			WHEN cw.prev_open &gt; cw.prev_close 
+			 AND cw.open &lt; cw.close 
+			 AND cw.close &lt; cw.prev_close
+			THEN 1
+			ELSE 0
+		END as is_continuous_fall,
+		-- 收在均线下
+		CASE
+			WHEN cw.close &lt; cw.ma5*0.98
+			THEN 1
+			ELSE 0
+		END as is_under_ma5,
+		-- 低价股
+		CASE
+			WHEN cw.close &lt; 4 
+			THEN 1
+			ELSE 0
+		END as is_cheep,
+        ROUND((cw.ma5 - cw.ma10) / cw.ma10 * 100, 3) as ma_diff_percent,
+        ROUND((cw.ma5 - cw.prev_ma5) / NULLIF(cw.prev_ma5, 0) * 100, 3) as ma5_growth_rate
+    FROM current_week cw
+),
+
+-- 6. 获取RSI数据（用于风险排除）
+daily_rsi_risk AS (
+    SELECT 
+        code,
+        rsi6,
+        rsi12,
+        rsi24,
+        -- 风险1：超买风险（RSI过高）
+        CASE WHEN rsi6 &gt; 75 THEN 1 ELSE 0 END as risk_overbought,
+        CASE WHEN rsi6 &gt; 80 THEN 1 ELSE 0 END as risk_severe_overbought,
+        
+        -- 风险2：弱势风险（RSI过低，金叉可能失效）
+        CASE WHEN rsi6 &lt; 40 THEN 1 ELSE 0 END as risk_weak,
+        CASE WHEN rsi6 &lt; 35 THEN 1 ELSE 0 END as risk_severe_weak,
+        
+        -- 风险3：死叉风险（RSI6下穿RSI12）
+        CASE 
+            WHEN rsi6 &lt; rsi12 
+             AND LAG(rsi6, 1) OVER (PARTITION BY code ORDER BY date) &gt;= LAG(rsi12, 1) OVER (PARTITION BY code ORDER BY date)
+            THEN 1 ELSE 0 
+        END as risk_death_cross,
+        
+        -- 风险4：RSI拐头向下
+        CASE 
+            WHEN rsi6 &lt; LAG(rsi6, 1) OVER (PARTITION BY code ORDER BY date)
+             AND LAG(rsi6, 1) OVER (PARTITION BY code ORDER BY date) &lt; LAG(rsi6, 2) OVER (PARTITION BY code ORDER BY date)
+            THEN 1 ELSE 0 
+        END as risk_turning_down,
+        
+        -- 综合健康度评分（越高越好）
+        (CASE WHEN rsi6 BETWEEN 50 AND 70 THEN 3
+              WHEN rsi6 BETWEEN 40 AND 50 THEN 2
+              WHEN rsi6 BETWEEN 70 AND 75 THEN 1
+              ELSE 0 END) as health_score
+    FROM kline_daily
+    CROSS JOIN target_date t
+    WHERE date = t.analysis_date
+),
+
+-- 7. 合并数据
+final_candidates AS (
+    SELECT 
+        gcb.*,
+        sr.ret_20d as stock_ret_20d,
+        CASE 
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sh' THEN ir_sh.ret_20d
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sz' THEN ir_sz.ret_20d
+            ELSE NULL
+        END as index_ret_20d,
+        CASE 
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sh' THEN ish.close
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sz' THEN isz.close
+            ELSE NULL
+        END as index_close,
+        CASE 
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sh' THEN ish.ma30
+            WHEN SUBSTR(gcb.code, 1, 2) = 'sz' THEN isz.ma30
+            ELSE NULL
+        END as index_ma30
+    FROM golden_cross_before gcb
+    LEFT JOIN stock_ret sr ON gcb.code = sr.code
+    LEFT JOIN index_ret_sh ir_sh ON 1=1
+    LEFT JOIN index_ret_sz ir_sz ON 1=1
+	LEFT JOIN daily_rsi_risk drr ON gcb.code = drr.code
+    CROSS JOIN index_sh_today ish
+    CROSS JOIN index_sz_today isz
+    WHERE gcb.is_before_cross = 1
+	  AND gcb.is_macd_death_risk = 0       -- **新增：排除MACD有死叉风险的股票**
+	  AND gcb.is_irregular_wave = 0
+	  AND gcb.is_continuous_fall = 0
+	  AND gcb.is_under_ma5 = 0
+	  AND gcb.is_cheep = 0
+      AND drr.risk_severe_overbought = 0  -- 排除严重超买（&gt;80）
+      AND drr.risk_severe_weak = 0        -- 排除严重弱势（&lt;35）
+	  AND drr.risk_turning_down = 0       -- 没有掉头向下
+	  AND drr.risk_death_cross = 0        -- 没有死叉
+	  
+)
+
+
+-- 最终输出
+SELECT 
+	sb.code_name,
+    fc.code,
+    fc.date,
+    fc.ma5,
+    fc.ma10,
+    fc.close,
+    fc.low,
+    fc.ma_diff_percent,
+    fc.ma5_growth_rate,
+    ROUND((fc.close - fc.ma5) / fc.ma5 * 100, 3) as price_to_ma5_pct,
+    '即将金叉' as signal_type,
+    CASE 
+        WHEN fc.ma5_growth_rate &gt; 0 AND fc.close &gt; fc.ma5 THEN '强势信号'
+        ELSE '一般信号'
+    END as signal_strength,
+    NULL as distance_last_cross,
+    fc.stock_ret_20d,
+    fc.index_ret_20d,
+    fc.index_close,
+    fc.index_ma30,
+    CASE 
+        WHEN fc.stock_ret_20d &gt; fc.index_ret_20d THEN 1 
+        ELSE 0 
+    END as beat_index
+FROM final_candidates fc 
+LEFT JOIN stock_basic sb ON sb.code = fc.code
+WHERE 1=1
+  AND sb.code_name NOT Like '%ST%'
+  AND fc.ma10 &lt; fc. prev_ma10
+  AND signal_strength = '一般信号'
+  AND fc.stock_ret_20d &gt; fc.index_ret_20d
+  AND fc.stock_ret_20d IS NOT NULL
+  AND fc.index_ret_20d IS NOT NULL
+  -- 市场过滤：指数 &gt; 30日均线
+  --AND fc.index_close &gt; fc.index_ma30
+  -- 股票过滤
+  AND fc.code NOT LIKE 'sh.688%'
+  AND fc.code NOT LIKE 'sz.300%'
+  AND fc.code NOT LIKE 'sz.399%';</sql><sql name="SQL 7*">v</sql><current_tab id="3"/></tab_sql></sqlb_project>

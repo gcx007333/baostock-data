@@ -1,0 +1,151 @@
+<?xml version="1.0"?>
+<SqlWorkbenchSqlProject xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" Name="底背离">
+  <Items>
+    <LogicalFolder Name="连接" Type="2" Sorted="true">
+      <Items>
+        <ConnectionNode Name="HCDIY-WXHGDJAUI:HCDIY-WXHGDJAUI\Administrator">
+          <Created>2026-04-07T20:45:53.3495927+08:00</Created>
+          <Type>SQL</Type>
+          <Server>HCDIY-WXHGDJAUI</Server>
+          <UserName />
+          <Authentication>Windows 身份验证</Authentication>
+          <InitialDB>BaostockData</InitialDB>
+          <LoginTimeout>30</LoginTimeout>
+          <TrustServerCertificate>True</TrustServerCertificate>
+          <HostNameInServerCertificate />
+          <EncryptionOption>True</EncryptionOption>
+          <ExecutionTimeout>0</ExecutionTimeout>
+          <ConnectionProtocol>NotSpecified</ConnectionProtocol>
+          <ApplicationName>Microsoft SQL Server Management Studio - 查询</ApplicationName>
+        </ConnectionNode>
+      </Items>
+    </LogicalFolder>
+    <LogicalFolder Name="查询" Type="0" Sorted="true">
+      <Items>
+        <FileNode Name="01_底背离存储过程.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>01_底背离存储过程.sql</FullPath>
+        </FileNode>
+        <FileNode Name="02_执行底背离存储过程.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>02_执行底背离存储过程.sql</FullPath>
+        </FileNode>
+        <FileNode Name="03_持仓监控.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>03_持仓监控.sql</FullPath>
+        </FileNode>
+        <FileNode Name="04_潜力监控.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>04_潜力监控.sql</FullPath>
+        </FileNode>
+        <FileNode Name="05_周线金叉共振.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>05_周线金叉共振.sql</FullPath>
+        </FileNode>
+        <FileNode Name="06_顶背离存储过程.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>06_顶背离存储过程.sql</FullPath>
+        </FileNode>
+        <FileNode Name="07_执行顶背离存储过程.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>07_执行顶背离存储过程.sql</FullPath>
+        </FileNode>
+        <FileNode Name="08_周线顶背离存储过程.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>08_周线顶背离存储过程.sql</FullPath>
+        </FileNode>
+        <FileNode Name="09_执行周线顶背离存储过程.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>09_执行周线顶背离存储过程.sql</FullPath>
+        </FileNode>
+        <FileNode Name="98_回测表.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>98_回测表.sql</FullPath>
+        </FileNode>
+        <FileNode Name="99_历史底背离建表.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>99_历史底背离建表.sql</FullPath>
+        </FileNode>
+        <FileNode Name="BK_MACD底背离(评分).sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>BK_MACD底背离(评分).sql</FullPath>
+        </FileNode>
+        <FileNode Name="BK_MACD底背离(确认).sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>BK_MACD底背离(确认).sql</FullPath>
+        </FileNode>
+        <FileNode Name="各年份均线间效果比较.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>各年份均线间效果比较.sql</FullPath>
+        </FileNode>
+        <FileNode Name="各年份均线间效果比较2.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>各年份均线间效果比较2.sql</FullPath>
+        </FileNode>
+        <FileNode Name="全年分均线间效果比较.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>全年分均线间效果比较.sql</FullPath>
+        </FileNode>
+        <FileNode Name="日上升TD分组比较.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>日上升TD分组比较.sql</FullPath>
+        </FileNode>
+        <FileNode Name="日下降TD分组比较.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>日下降TD分组比较.sql</FullPath>
+        </FileNode>
+        <FileNode Name="周线向下TD个股验证.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>周线向下TD个股验证.sql</FullPath>
+        </FileNode>
+        <FileNode Name="周向下TD分组比较.sql">
+          <AssociatedConnectionMoniker>8c91a03d-f9b4-46c0-a305-b5dcc79ff907:HCDIY-WXHGDJAUI:True</AssociatedConnectionMoniker>
+          <AssociatedConnSrvName>HCDIY-WXHGDJAUI</AssociatedConnSrvName>
+          <AssociatedConnUserName />
+          <FullPath>周向下TD分组比较.sql</FullPath>
+        </FileNode>
+      </Items>
+    </LogicalFolder>
+    <LogicalFolder Name="杂项" Type="3" Sorted="true">
+      <Items />
+    </LogicalFolder>
+  </Items>
+</SqlWorkbenchSqlProject>

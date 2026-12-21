@@ -1,0 +1,11 @@
+(base) C:\Users\Administrator>cd C:\Users\Administrator\Baostock-data\data\database
+
+(base) C:\Users\Administrator\Baostock-data\data\database>sqlite3 BaoStockData.db .dump > migration.sql
+
+
+scp -o "ProxyCommand=ncat --proxy-type socks5 --proxy 127.0.0.1:10808 %h %p" C:\Users\Administrator\Baostock-data\data\database\migration.sql azureuser@20.243.34.180:/tmp/migration.sql
+
+azureuser@20.243.34.180's password:Madongqi19811013
+
+
+

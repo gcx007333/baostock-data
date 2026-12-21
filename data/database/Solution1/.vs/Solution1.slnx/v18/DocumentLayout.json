@@ -1,0 +1,77 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\projects\\Baostock-data\\data\\database\\Solution1\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{5131BAE5-A1EF-747C-ADE0-07DE90D6EC88}|..\\\u5468\u7EBF\u91D1\u53C9\u7B56\u7565\\\u6253\u5206\u7CFB\u7EDF\\\u6253\u5206\u7CFB\u7EDF.ssmssqlproj|D:\\projects\\Baostock-data\\data\\database\\\u5468\u7EBF\u91D1\u53C9\u7B56\u7565\\\u6253\u5206\u7CFB\u7EDF\\\u884C\u4E1A\u6392\u5E8F.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5131BAE5-A1EF-747C-ADE0-07DE90D6EC88}|..\\\u5468\u7EBF\u91D1\u53C9\u7B56\u7565\\\u6253\u5206\u7CFB\u7EDF\\\u6253\u5206\u7CFB\u7EDF.ssmssqlproj|D:\\projects\\Baostock-data\\data\\database\\\u5468\u7EBF\u91D1\u53C9\u7B56\u7565\\\u6253\u5206\u7CFB\u7EDF\\\u884C\u4E1A\u65E5\u6392\u884C.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5131BAE5-A1EF-747C-ADE0-07DE90D6EC88}|..\\\u5468\u7EBF\u91D1\u53C9\u7B56\u7565\\\u6253\u5206\u7CFB\u7EDF\\\u6253\u5206\u7CFB\u7EDF.ssmssqlproj|D:\\projects\\Baostock-data\\data\\database\\\u5468\u7EBF\u91D1\u53C9\u7B56\u7565\\\u6253\u5206\u7CFB\u7EDF\\\u6DA8\u5E45\u6BD4\u8F83.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5131BAE5-A1EF-747C-ADE0-07DE90D6EC88}|..\\\u5468\u7EBF\u91D1\u53C9\u7B56\u7565\\\u6253\u5206\u7CFB\u7EDF\\\u6253\u5206\u7CFB\u7EDF.ssmssqlproj|D:\\projects\\Baostock-data\\data\\database\\\u5468\u7EBF\u91D1\u53C9\u7B56\u7565\\\u6253\u5206\u7CFB\u7EDF\\\u884C\u4E1A\u5F3A\u5F31.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "\u6DA8\u5E45\u6BD4\u8F83.sql - \u672A\u8FDE\u63A5",
+              "DocumentMoniker": "D:\\projects\\Baostock-data\\data\\database\\\u5468\u7EBF\u91D1\u53C9\u7B56\u7565\\\u6253\u5206\u7CFB\u7EDF\\\u6DA8\u5E45\u6BD4\u8F83.sql",
+              "RelativeDocumentMoniker": "..\\\u5468\u7EBF\u91D1\u53C9\u7B56\u7565\\\u6253\u5206\u7CFB\u7EDF\\\u6DA8\u5E45\u6BD4\u8F83.sql",
+              "ToolTip": "\u6DA8\u5E45\u6BD4\u8F83.sql - \u672A\u8FDE\u63A5",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000826|",
+              "WhenOpened": "2026-10-31T06:09:50.815Z",
+              "IsPinned": true,
+              "EditorCaption": " - \u672A\u8FDE\u63A5"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "\u884C\u4E1A\u6392\u5E8F.sql - HCDIY-WXHGDJAUI.BaoStockData (HCDIY-WXHGDJAUI\\Administrator (87))",
+              "DocumentMoniker": "D:\\projects\\Baostock-data\\data\\database\\\u5468\u7EBF\u91D1\u53C9\u7B56\u7565\\\u6253\u5206\u7CFB\u7EDF\\\u884C\u4E1A\u6392\u5E8F.sql",
+              "RelativeDocumentMoniker": "..\\\u5468\u7EBF\u91D1\u53C9\u7B56\u7565\\\u6253\u5206\u7CFB\u7EDF\\\u884C\u4E1A\u6392\u5E8F.sql",
+              "ToolTip": "\u884C\u4E1A\u6392\u5E8F.sql - HCDIY-WXHGDJAUI.BaoStockData (HCDIY-WXHGDJAUI\\Administrator (87))",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000826|",
+              "WhenOpened": "2026-10-31T06:07:16.372Z",
+              "EditorCaption": " - HCDIY-WXHGDJAUI.BaoStockData (HCDIY-WXHGDJAUI\\Administrator (87))"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "\u884C\u4E1A\u65E5\u6392\u884C.sql - HCDIY-WXHGDJAUI.BaoStockData (HCDIY-WXHGDJAUI\\Administrator (84))",
+              "DocumentMoniker": "D:\\projects\\Baostock-data\\data\\database\\\u5468\u7EBF\u91D1\u53C9\u7B56\u7565\\\u6253\u5206\u7CFB\u7EDF\\\u884C\u4E1A\u65E5\u6392\u884C.sql",
+              "RelativeDocumentMoniker": "..\\\u5468\u7EBF\u91D1\u53C9\u7B56\u7565\\\u6253\u5206\u7CFB\u7EDF\\\u884C\u4E1A\u65E5\u6392\u884C.sql",
+              "ToolTip": "\u884C\u4E1A\u65E5\u6392\u884C.sql - HCDIY-WXHGDJAUI.BaoStockData (HCDIY-WXHGDJAUI\\Administrator (84))",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000826|",
+              "WhenOpened": "2026-11-01T10:24:11.57Z",
+              "EditorCaption": " - HCDIY-WXHGDJAUI.BaoStockData (HCDIY-WXHGDJAUI\\Administrator (84))"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "\u884C\u4E1A\u5F3A\u5F31.sql - \u672A\u8FDE\u63A5",
+              "DocumentMoniker": "D:\\projects\\Baostock-data\\data\\database\\\u5468\u7EBF\u91D1\u53C9\u7B56\u7565\\\u6253\u5206\u7CFB\u7EDF\\\u884C\u4E1A\u5F3A\u5F31.sql",
+              "RelativeDocumentMoniker": "..\\\u5468\u7EBF\u91D1\u53C9\u7B56\u7565\\\u6253\u5206\u7CFB\u7EDF\\\u884C\u4E1A\u5F3A\u5F31.sql",
+              "ToolTip": "\u884C\u4E1A\u5F3A\u5F31.sql - \u672A\u8FDE\u63A5",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000826|",
+              "WhenOpened": "2026-10-22T01:27:25.099Z",
+              "EditorCaption": " - \u672A\u8FDE\u63A5"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

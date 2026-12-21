@@ -40,114 +40,53 @@ class AlertChecker:
     
     def check_stock_alert(self, stock_info: Dict, realtime_data: Dict) -> Tuple[bool, Optional[Dict]]:
         """
-        检查单只股票是否触发警报
-        
-        Args:
-            stock_info: 股票信息，包含月均线等
-            realtime_data: 实时价格数据
-            
-        Returns:
-            (是否触发, 警报详情) 元组
+        检查单只股票是否触发突破警报（股价超过日线5日均线 0.5% 以上）
         """
         self.stats['total_checks'] += 1
-        
-        # 获取必要数据
+
         stock_code = stock_info.get('code')
-        stock_name = stock_info.get('stock_name', '未知')
-        
-        # 获取月均线数据
-        monthly_ma5 = stock_info.get('monthly_ma5')
-        monthly_ma10 = stock_info.get('monthly_ma10')
-        low_price = stock_info.get('low_price') 
+        stock_name = stock_info.get('code_name') or stock_info.get('stock_name', '未知')
         daily_ma5 = stock_info.get('daily_ma5')
-        
-        # 获取实时价格
+        curr_price_signal = stock_info.get('curr_price')  # 信号日收盘价（用于参考）
+        low_date = stock_info.get('low_date_str', '')
+        total_score = stock_info.get('total_score_core', 0)
+
         if not realtime_data:
-            logger.warning(f"股票 {stock_code} 没有实时数据")
             return False, None
-        
+
         current_price = realtime_data.get('current')
-        current_low = realtime_data.get('low')
-        
-        # 优先使用low，如果没有则使用current
-        price_to_check = current_low if current_low is not None else current_price
-        
-        if price_to_check is None:
-            logger.warning(f"股票 {stock_code} 无法获取有效价格")
+        if current_price is None or daily_ma5 is None or daily_ma5 <= 0:
             return False, None
-        
-        # 检查三种警报条件
-        alert_details = {
-            'stock_code': stock_code,
-            'stock_name': stock_name,
-            'check_time': datetime.now(),
-            'current_price': current_price,
-            'current_low': current_low,
-            'monthly_ma5': monthly_ma5,
-            'monthly_ma10': monthly_ma10,
-            'low_price': low_price,
-            'daily_ma5': daily_ma5,
-            'check_price': price_to_check
-        }
-        
-        # 检查月线MA5警报
-        if monthly_ma5 and monthly_ma5 > 0:
-            trigger_price_ma5 = monthly_ma5 * self.threshold_ma5
-            alert_details['trigger_price_ma5'] = trigger_price_ma5
-            alert_details['deviation_ma5'] = (price_to_check - trigger_price_ma5) / trigger_price_ma5 * 100
-            
-            if price_to_check <= trigger_price_ma5:
-                self.stats['triggered_alerts'] += 1
-                self.stats['ma5_alerts'] += 1
-                alert_details['alert_type'] = 'ma5'
-                alert_details['alert_reason'] = f'价格({price_to_check:.2f}) <= MA5触发价({trigger_price_ma5:.2f})'
-                alert_details['trigger_price'] = trigger_price_ma5
-                alert_details['threshold'] = self.threshold_ma5
-                
-                logger.info(f"股票 {stock_code} 触发月线MA5警报: {price_to_check:.2f} <= {trigger_price_ma5:.2f}")
-                return True, alert_details
-        
-        # 检查月线MA10警报
-        if monthly_ma10 and monthly_ma10 > 0:
-            trigger_price_ma10 = monthly_ma10 * self.threshold_ma10
-            alert_details['trigger_price_ma10'] = trigger_price_ma10
-            alert_details['deviation_ma10'] = (price_to_check - trigger_price_ma10) / trigger_price_ma10 * 100
-            
-            if price_to_check <= trigger_price_ma10:
-                self.stats['triggered_alerts'] += 1
-                self.stats['ma10_alerts'] += 1
-                alert_details['alert_type'] = 'ma10'
-                alert_details['alert_reason'] = f'价格({price_to_check:.2f}) <= MA10触发价({trigger_price_ma10:.2f})'
-                alert_details['trigger_price'] = trigger_price_ma10
-                alert_details['threshold'] = self.threshold_ma10
-                
-                logger.info(f"股票 {stock_code} 触发月线MA10警报: {price_to_check:.2f} <= {trigger_price_ma10:.2f}")
-                return True, alert_details
-            
-        # 检查日线MA5警报
-        if daily_ma5 and daily_ma5 > 0:
-            trigger_price_daily_ma5 = daily_ma5 * self.threshold_daily_ma5
-            alert_details['trigger_price_daily_ma5'] = trigger_price_daily_ma5
-            alert_details['deviation_daily_ma5'] = (price_to_check - trigger_price_daily_ma5) / trigger_price_daily_ma5 * 100
-            if price_to_check <= trigger_price_daily_ma5:
-                self.stats['triggered_alerts'] += 1
-                self.stats['daily_ma5_alerts'] += 1
-                alert_details['alert_type'] = 'daily_ma5'
-                alert_details['alert_reason'] = f'价格({price_to_check:.2f}) <= 日线MA5触发价({trigger_price_daily_ma5:.2f})'
-                alert_details['trigger_price'] = trigger_price_daily_ma5
-                alert_details['threshold'] = self.threshold_daily_ma5
-                
-                logger.info(f"股票 {stock_code} 触发日线MA5警报: {price_to_check:.2f} <= {trigger_price_daily_ma5:.2f}")
-                return True, alert_details
-        
-        # 记录详细检查信息（调试用）
-        if monthly_ma5 and monthly_ma10:
-            logger.debug(f"股票 {stock_code} 检查结果: "
-                        f"价格={price_to_check:.2f}, "
-                        f"MA5触发价={monthly_ma5 * self.threshold_ma5:.2f}, "
-                        f"MA10触发价={monthly_ma10 * self.threshold_ma10:.2f}")
-        
-        return False, alert_details
+
+        # 计算突破阈值（5日线 * 1.005）
+        trigger_price = daily_ma5 * 1.005
+
+        if current_price >= trigger_price:
+            self.stats['triggered_alerts'] += 1
+            self.stats['break_alerts'] = self.stats.get('break_alerts', 0) + 1
+
+            # 计算突破幅度
+            break_pct = (current_price - daily_ma5) / daily_ma5
+
+            alert_details = {
+                'stock_code': stock_code,
+                'stock_name': stock_name,
+                'check_time': datetime.now(),
+                'current_price': current_price,
+                'daily_ma5': daily_ma5,
+                'trigger_price': trigger_price,
+                'break_pct': break_pct,
+                'total_score': total_score,
+                'low_date': low_date,
+                'alert_type': 'ma5_break',
+                'alert_reason': f'股价({current_price:.2f})站上5日线({daily_ma5:.2f})，突破幅度{break_pct:.2%}',
+                'threshold': 0.005,
+            }
+
+            logger.info(f"股票 {stock_code} 突破5日线警报: {current_price:.2f} >= {trigger_price:.2f}")
+            return True, alert_details
+
+        return False, None
     
     def check_batch_alerts(self, stocks_info: List[Dict], 
                           realtime_data_dict: Dict[str, Dict]) -> List[Dict]:

@@ -1,6 +1,6 @@
-
 # src/data/data_downloader.py
 import baostock as bs
+import numpy as np
 import pandas as pd
 from datetime import datetime, timedelta
 import time
@@ -109,289 +109,220 @@ class BaoStockDownloader:
     def _get_fields_by_frequency(self, frequency):
         """根据频率获取字段列表"""
         if frequency == 'd':
-            return "date,code,open,high,low,close,preclose,volume,amount,adjustflag,turn,tradestatus,pctChg,isST"
+            return "date,code,open,high,low,close,preclose,volume,amount,adjustflag,turn,tradestatus,pctChg,isST,peTTM,pbMRQ,psTTM,pcfNcfTTM"
         elif frequency in ['w', 'm']:
             return "date,code,open,high,low,close,volume,amount,adjustflag,turn,pctChg"
         elif frequency in ['5', '15', '30', '60']:
             return "date,time,code,open,high,low,close,volume,amount,adjustflag"
         else:
-            return "date,code,open,high,low,close,preclose,volume,amount,adjustflag,turn,tradestatus,pctChg,isST"
-    
+            return "date,code,open,high,low,close,preclose,volume,amount,adjustflag,turn,tradestatus,pctChg,isST,peTTM,pbMRQ,psTTM,pcfNcfTTM"
+
     def _supplement_incomplete_cycle(self, code, frequency_df, end_date, frequency):
-        """
-        补充不完整周期的周K线或月K线数据
-        修正：正确处理临时数据的返回
-        """
-        logger.info(f"开始处理{code}的{end_date}前的{frequency}线数据")
+        result_dfs = []
         
-        try:
-            result_dfs = []
-            
-            # 第一步：处理Baostock返回的数据
-            if not frequency_df.empty:
-                logger.info(f"Baostock返回了{len(frequency_df)}条{frequency}线数据")
-                frequency_df['is_temporary'] = 0  # 标记为完整数据
-                frequency_df['code'] = code
-                
-                # 检查并删除同周期的临时数据
-                self._check_and_remove_temp_data(code, frequency_df, frequency)
-                
-                result_dfs.append(frequency_df)
-            
-            # 第二步：计算当前周期信息
+        # 处理 Baostock 返回的正式数据
+        if not frequency_df.empty:
+            frequency_df['is_temporary'] = 0
+            frequency_df['code'] = code
+            # 不再删除，改为用正式数据覆盖周末记录
+            self._check_and_update_official_weekly(code, frequency_df, frequency)
+            result_dfs.append(frequency_df)
+        
+        else:
+            # 判断是否需要生成当天临时快照
             cycle_start_date, cycle_end_date = KLineCalculator.calculate_cycle_date_range(
                 end_date, frequency
             )
-            logger.debug(f"当前{frequency}周期: {cycle_start_date} 到 {cycle_end_date}")
-            
-            # 第三步：判断是否需要计算临时数据
-            # 关键修正：检查当前日期是否在周期内
             end_dt = datetime.strptime(end_date, '%Y-%m-%d')
             cycle_end_dt = datetime.strptime(cycle_end_date, '%Y-%m-%d')
             
-            # 判断是否需要临时数据的条件：
-            # 1. 当前日期 <= 周期结束日期（还在周期内或刚好在结束日）
-            # 2. Baostock没有提供当前周期的完整数据
-            need_temp_data = False
-            
             if end_dt <= cycle_end_dt:
-                # 当前日期在周期内或刚好是周期结束日
-                logger.debug(f"当前日期{end_date}在周期内（周期结束日{cycle_end_date}）")
-                
-                # 检查Baostock是否已经提供了当前周期的完整数据
-                baostock_has_current_cycle = False
-                
-                if not frequency_df.empty:
-                    # 检查Baostock数据中是否有当前周期的数据
-                    for _, row in frequency_df.iterrows():
-                        baostock_date = row['date']
-                        # 计算Baostock数据所属的周期
-                        bs_start, bs_end = KLineCalculator.calculate_cycle_date_range(
-                            baostock_date, frequency
-                        )
-                        
-                        # 如果Baostock数据的周期与当前周期相同，说明已经有完整数据
-                        if bs_start == cycle_start_date and bs_end == cycle_end_date:
-                            baostock_has_current_cycle = True
-                            logger.info(f"Baostock已经提供了当前周期（{cycle_start_date}到{cycle_end_date}）的完整数据")
-                            break
-                
-                if not baostock_has_current_cycle:
-                    # Baostock没有提供当前周期的完整数据，需要计算临时数据
-                    need_temp_data = True
-                    logger.info(f"Baostock未提供当前周期的完整数据，需要计算临时数据")
-            else:
-                # 当前日期已经超过周期结束日，不应该计算临时数据
-                logger.info(f"当前日期{end_date}已超过周期结束日{cycle_end_date}，不计算临时数据")
-            
-            # 第四步：如果需要，计算临时数据
-            if need_temp_data:
-                logger.info(f"需要计算临时{frequency}线数据")
-                
-                # 获取数据库中当前周期已有的临时数据
-                existing_temp_data = pd.DataFrame()
-                if self.db:
-                    existing_temp_data = self._get_incomplete_data_from_db(
-                        code, frequency, cycle_end_date
-                    )
-                
-                # 计算临时数据
-                temp_df = self._calculate_temp_data(
-                    code, end_date, frequency, existing_temp_data
-                )
-                
-                # 只有在新计算的临时数据不为空时才添加
-                if not temp_df.empty:
-                    # 确保code列正确
-                    if 'code' not in temp_df.columns:
-                        temp_df['code'] = code
-                    result_dfs.append(temp_df)
-            
-            # 第五步：合并所有数据
-            if result_dfs:
-                final_df = pd.concat(result_dfs, ignore_index=True)
-                final_df = final_df.sort_values('date')
-                return final_df
-            else:
-                return pd.DataFrame()
-            
-        except Exception as e:
-            logger.error(f"处理{frequency}线数据失败: {str(e)}", exc_info=True)
-            return frequency_df
+                # 检查当天是否有日线（通过查询一条日线判断）
+                daily = self._query_daily_kline_from_db(code, end_date, end_date)
+                if not daily.empty:
+                    temp_df = self._calculate_temp_data(code, end_date, frequency)
+                    if not temp_df.empty:
+                        result_dfs.append(temp_df)
+        
+        if result_dfs:
+            final_df = pd.concat(result_dfs, ignore_index=True).sort_values('date')
+            return final_df
+        return pd.DataFrame()
 
-    def _calculate_temp_data(self, code, end_date, frequency, existing_temp_data=None):
+    def _calculate_temp_data(self, code, end_date, frequency):
         """
-        计算临时数据
-        修正：只有在有新的日K线数据时才计算临时数据
-        修正：只有在计算出新临时数据时才删除旧临时数据
+        计算并保存当日的临时周线快照（不删除任何旧数据）
+        返回当天的临时 DataFrame，若当日无日线则返回空
         """
         try:
-            # 计算当前周期信息
             cycle_start_date, cycle_end_date = KLineCalculator.calculate_cycle_date_range(
                 end_date, frequency
             )
             
-            # 确定需要查询日K线的日期范围
-            daily_start_date = cycle_start_date
-            
-            if existing_temp_data is not None and not existing_temp_data.empty:
-                # 已有临时数据，从最后一天的下一天开始
-                latest_date = existing_temp_data['date'].iloc[-1]
-                try:
-                    latest_dt = datetime.strptime(latest_date, '%Y-%m-%d')
-                    daily_start_date = (latest_dt + timedelta(days=1)).strftime('%Y-%m-%d')
-                    logger.debug(f"已有临时数据，从{daily_start_date}开始查询日K线")
-                except ValueError:
-                    pass
-            
-            # 确保开始日期不晚于结束日期
-            try:
-                start_dt = datetime.strptime(daily_start_date, '%Y-%m-%d')
-                end_dt = datetime.strptime(end_date, '%Y-%m-%d')
-                if start_dt > end_dt:
-                    logger.debug(f"开始日期{daily_start_date}晚于结束日期{end_date}，无需计算")
-                    # 没有新数据，返回已有的临时数据（如果存在）
-                    return existing_temp_data if existing_temp_data is not None else pd.DataFrame()
-            except ValueError as e:
-                logger.error(f"日期格式错误: {e}")
+            # 获取该周期首日到 end_date 的所有日线
+            daily_df = self._query_daily_kline_from_db(code, cycle_start_date, end_date)
+            if daily_df.empty:
+                logger.debug(f"周期{cycle_start_date}至{end_date}无日线，跳过临时数据生成")
                 return pd.DataFrame()
             
-            # 查询日K线数据
-            logger.debug(f"查询{code}从{daily_start_date}到{end_date}的日K线数据")
-            daily_df = self._query_daily_kline_from_db(code, daily_start_date, end_date)
-            
-            if daily_df.empty:
-                logger.debug(f"未找到新的日K线数据，保持现有临时数据")
-                # 没有新数据，返回已有的临时数据（如果存在）
-                return existing_temp_data if existing_temp_data is not None else pd.DataFrame()
-            
-            # 检查是否有新的交易日数据（不仅仅是查询是否有数据，还要看日期是否更新）
-            if not daily_df.empty:
-                # 获取日K线中最大的日期
-                max_daily_date = daily_df['date'].max()
-                
-                # 如果有已有的临时数据，比较日期
-                if existing_temp_data is not None and not existing_temp_data.empty:
-                    existing_date = existing_temp_data['date'].iloc[-1]
-                    if max_daily_date <= existing_date:
-                        logger.debug(f"没有更新的日K线数据（最新日期{max_daily_date} <= 临时数据日期{existing_date}）")
-                        return existing_temp_data
-            
-            # 计算不完整周期的周/月K线
+            # 调用已有的计算函数
             if frequency == 'w':
-                incomplete_df = KLineCalculator.daily_to_weekly(daily_df)
+                temp_df = KLineCalculator.daily_to_weekly(daily_df)
             elif frequency == 'm':
-                incomplete_df = KLineCalculator.daily_to_monthly(daily_df)
+                temp_df = KLineCalculator.daily_to_monthly(daily_df)
             else:
-                logger.warning(f"不支持的频率: {frequency}")
-                return existing_temp_data if existing_temp_data is not None else pd.DataFrame()
+                return pd.DataFrame()
             
-            if incomplete_df.empty:
-                logger.debug(f"未计算出{frequency}线数据")
-                return existing_temp_data if existing_temp_data is not None else pd.DataFrame()
+            if temp_df.empty:
+                return pd.DataFrame()
             
-            # 使用日K线数据中最大的日期作为临时数据的日期
-            max_daily_date = daily_df['date'].max()
-            logger.debug(f"日K线最大日期: {max_daily_date}")
+            # 设置日期为当天，标记为临时
+            temp_df['date'] = end_date
+            temp_df['code'] = code
+            temp_df['is_temporary'] = 1
             
-            # 只有在计算出新的临时数据时才删除当前周期的所有临时数据（内联代码）
+            # 补充必要字段（与原逻辑一致）
+            for col in ['adjustflag', 'turn', 'pctChg']:
+                if col not in temp_df.columns:
+                    temp_df[col] = '2' if col == 'adjustflag' else 0.0
+            
+            # 实时写入数据库（Upsert）
             if self.db:
-                try:
-                    table_name = self.db.get_table_name(frequency)
-                    delete_query = f"""
-                    DELETE FROM {table_name}
-                    WHERE code = ? AND is_temporary = 1 
-                    AND date BETWEEN ? AND ?
-                    """
-                    cursor = self.db.conn.cursor()
-                    cursor.execute(delete_query, (code, cycle_start_date, cycle_end_date))
-                    self.db.conn.commit()
-                    
-                    deleted_count = cursor.rowcount
-                    if deleted_count > 0:
-                        logger.info(f"删除{code}在{cycle_start_date}到{cycle_end_date}周期内的{deleted_count}条临时{frequency}线数据")
-                except Exception as e:
-                    logger.error(f"删除周期内临时数据失败: {str(e)}")
-                    self.db.conn.rollback()
+                self._upsert_temp_kline(code, temp_df, frequency)
             
-            # 标记为临时数据，确保code字段存在
-            incomplete_df['date'] = max_daily_date
-            incomplete_df['code'] = code
-            incomplete_df['is_temporary'] = 1
-            
-            # 添加其他必要字段
-            if frequency in ['w', 'm']:
-                for col in ['adjustflag', 'turn', 'pctChg']:
-                    if col not in incomplete_df.columns:
-                        if col == 'adjustflag':
-                            incomplete_df[col] = '2'
-                        else:
-                            incomplete_df[col] = 0.0
-            
-            logger.info(f"计算{code}的临时{frequency}线数据完成，日期: {max_daily_date}")
-            return incomplete_df
+            return temp_df
             
         except Exception as e:
-            logger.error(f"计算临时数据失败: {str(e)}")
-            # 出错时，返回已有的临时数据（如果存在）
-            return existing_temp_data if existing_temp_data is not None else pd.DataFrame()
-
-    def _check_and_remove_temp_data(self, code, baostock_df, frequency):
-        """
-        检查并删除与Baostock数据同周期的临时数据
-        """
+            logger.error(f"计算临时数据失败: {str(e)}", exc_info=True)
+            return pd.DataFrame()
+    
+    def _upsert_temp_kline(self, code, df, frequency):
+        """将临时K线数据 Upsert 到数据库（存在则更新，不存在则插入）"""
+        table_name = self.db.get_table_name(frequency)
+        cursor = None
         try:
-            if self.db is None or baostock_df.empty:
-                return
-            
-            table_name = self.db.get_table_name(frequency)
-            
-            # 获取所有需要删除的临时数据日期
-            dates_to_remove = []
-            
-            for _, row in baostock_df.iterrows():
-                baostock_date = row['date']
-                # 计算Baostock数据所属周期
-                cycle_start, cycle_end = KLineCalculator.calculate_cycle_date_range(
-                    baostock_date, frequency
-                )
-                
-                # 查询数据库中这个周期的临时数据
-                query = f"""
-                SELECT date FROM {table_name}
-                WHERE code = ? AND is_temporary = 1 
-                AND date BETWEEN ? AND ?
+            cursor = self.db.conn.cursor()
+
+            def safe_float(val):
+                if val is None or pd.isna(val):
+                    return None
+                try:
+                    return float(val)
+                except (ValueError, TypeError):
+                    return None
+
+            def safe_int(val):
+                if val is None or pd.isna(val):
+                    return None
+                try:
+                    return int(float(val))
+                except (ValueError, TypeError):
+                    return None
+
+            for _, row in df.iterrows():
+                date = row['date']
+                # 安全获取各列值，避免 NaN
+                v_open = safe_float(row.get('open'))
+                v_high = safe_float(row.get('high'))
+                v_low = safe_float(row.get('low'))
+                v_close = safe_float(row.get('close'))
+                v_volume = safe_int(row.get('volume'))
+                v_amount = safe_float(row.get('amount'))
+                v_adjustflag = safe_int(row.get('adjustflag'))
+                v_turn = safe_float(row.get('turn'))
+                v_pctChg = safe_float(row.get('pctChg'))
+
+                # 尝试更新已存在的记录
+                update_sql = f"""
+                    UPDATE {table_name}
+                    SET [open]=%s, [high]=%s, [low]=%s, [close]=%s, [volume]=%s, [amount]=%s,
+                        [adjustflag]=%s, [turn]=%s, [pctChg]=%s, [is_temporary]=1, [update_time]=GETDATE()
+                    WHERE [date]=%s AND [code]=%s
                 """
-                
-                cursor = self.db.conn.execute(query, (code, cycle_start, cycle_end))
-                temp_rows = cursor.fetchall()
-                
-                if temp_rows:
-                    for temp_row in temp_rows:
-                        temp_date = temp_row['date']
-                        dates_to_remove.append(temp_date)
-                        logger.debug(f"标记删除临时数据: {code} {temp_date} (与Baostock数据 {baostock_date} 同周期)")
-            
-            # 删除临时数据
-            if dates_to_remove:
-                # 去重
-                dates_to_remove = list(set(dates_to_remove))
-                dates_str = ','.join([f"'{date}'" for date in dates_to_remove])
-                
-                delete_query = f"""
-                DELETE FROM {table_name}
-                WHERE code = ? AND date IN ({dates_str}) AND is_temporary = 1
-                """
-                
-                cursor = self.db.conn.cursor()
-                cursor.execute(delete_query, (code,))
-                self.db.conn.commit()
-                
-                logger.info(f"删除{code}的{len(dates_to_remove)}条临时{frequency}线数据")
-                
+                cursor.execute(update_sql, (v_open, v_high, v_low, v_close, v_volume, v_amount,
+                                            v_adjustflag, v_turn, v_pctChg, date, code))
+
+                # 如果没有命中任何行，执行插入
+                if cursor.rowcount == 0:
+                    insert_sql = f"""
+                        INSERT INTO {table_name}
+                        ([date], [code], [open], [high], [low], [close], [volume], [amount], [adjustflag], [turn], [pctChg], [is_temporary], [update_time])
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 1, GETDATE())
+                    """
+                    cursor.execute(insert_sql, (date, code, v_open, v_high, v_low, v_close,
+                                                v_volume, v_amount, v_adjustflag, v_turn, v_pctChg))
+
+            self.db.conn.commit()
+            logger.debug(f"Upsert 临时数据成功: {code} {df['date'].tolist()}")
+
         except Exception as e:
-            logger.error(f"删除临时数据失败: {str(e)}")
+            logger.error(f"Upsert 临时数据失败: {str(e)}")
             self.db.conn.rollback()
+        finally:
+            if cursor:
+                cursor.close()
+                
+    def _check_and_update_official_weekly(self, code, baostock_df, frequency):
+        if self.db is None or baostock_df.empty:
+            return
+        table_name = self.db.get_table_name(frequency)
+        cursor = None
+        try:
+            cursor = self.db.conn.cursor()
+
+            # 清洗单个值：将字符串 'nan'、空串等转成 Python None
+            def safe_val(val, default=None):
+                if isinstance(val, str) and val.lower().strip() in ('nan', 'none', 'null', 'nat', 'n/a', 'inf', '-inf', ''):
+                    return default
+                if isinstance(val, float) and (np.isnan(val) or np.isinf(val)):
+                    return default
+                if pd.isna(val):
+                    return default
+                return val
+
+            for _, row in baostock_df.iterrows():
+                official_date = row['date']
+                # 清洗本行所有数值
+                open_val  = safe_val(row['open'], 0)
+                high_val  = safe_val(row['high'], 0)
+                low_val   = safe_val(row['low'], 0)
+                close_val = safe_val(row['close'], 0)
+                vol_val   = safe_val(row['volume'], 0)
+                amt_val   = safe_val(row['amount'], 0)
+                adj_val   = safe_val(row.get('adjustflag'), '2')
+                turn_val  = safe_val(row.get('turn'), 0)
+                pct_val   = safe_val(row.get('pctChg'), 0)
+
+                update_sql = f"""
+                    UPDATE {table_name}
+                    SET [open]=%s, [high]=%s, [low]=%s, [close]=%s, [volume]=%s, [amount]=%s,
+                        [adjustflag]=%s, [turn]=%s, [pctChg]=%s, [is_temporary]=0, [update_time]=GETDATE()
+                    WHERE [date]=%s AND [code]=%s
+                """
+                cursor.execute(update_sql, (
+                    open_val, high_val, low_val, close_val,
+                    vol_val, amt_val, adj_val, turn_val, pct_val,
+                    official_date, code
+                ))
+                if cursor.rowcount == 0:
+                    insert_sql = f"""
+                        INSERT INTO {table_name}
+                        ([date], [code], [open], [high], [low], [close], [volume], [amount], [adjustflag], [turn], [pctChg], [is_temporary], [update_time])
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 0, GETDATE())
+                    """
+                    cursor.execute(insert_sql, (
+                        official_date, code,
+                        open_val, high_val, low_val, close_val,
+                        vol_val, amt_val, adj_val, turn_val, pct_val
+                    ))
+            self.db.conn.commit()
+            logger.info(f"正式周线覆盖完成: {code} 共{len(baostock_df)}条")
+        except Exception as e:
+            logger.error(f"处理正式周线失败: {str(e)}")
+            self.db.conn.rollback()
+        finally:
+            if cursor:
+                cursor.close()
 
     def _get_incomplete_data_from_db(self, code, frequency, cycle_end_date):
         """
@@ -404,30 +335,36 @@ class BaoStockDownloader:
             
             table_name = self.db.get_table_name(frequency)
             
-            # 查询该股票该周期内的临时数据
             # 首先获取周期开始日期
             cycle_start_date, _ = KLineCalculator.calculate_cycle_date_range(
                 cycle_end_date, frequency
             )
             
+            # 使用 cursor 查询
+            cursor = self.db.conn.cursor()
             query = f"""
             SELECT * FROM {table_name}
-            WHERE code = ? AND is_temporary = 1 
-            AND date BETWEEN ? AND ?
-            ORDER BY date
+            WHERE [code] = %s AND [is_temporary] = 1 
+            AND [date] BETWEEN %s AND %s
+            ORDER BY [date]
             """
+            cursor.execute(query, (code, cycle_start_date, cycle_end_date))
             
-            cursor = self.db.conn.execute(query, (code, cycle_start_date, cycle_end_date))
+            # 获取列名
+            columns = [col[0] for col in cursor.description]
             rows = cursor.fetchall()
+            cursor.close()
             
             if rows:
-                column_names = [description[0] for description in cursor.description]
-                df = pd.DataFrame(rows, columns=column_names)
+                # 有数据，正常创建DataFrame
+                df = pd.DataFrame(rows, columns=columns)
                 logger.debug(f"获取到{code}的{len(df)}条临时{frequency}线数据")
                 return df
             else:
-                return pd.DataFrame()
-            
+                # 没有数据，返回空的DataFrame（只有列名，没有数据行）
+                logger.debug(f"没有找到{code}的临时{frequency}线数据")
+                return pd.DataFrame(columns=columns) if columns else pd.DataFrame()
+                
         except Exception as e:
             logger.error(f"查询不完整数据失败: {str(e)}")
             return pd.DataFrame()
@@ -449,26 +386,38 @@ class BaoStockDownloader:
                 logger.error("数据库实例未设置")
                 return pd.DataFrame()
             
-            # 查询日K线数据
+            # 使用 pandas.read_sql_query 直接获取DataFrame
             query = """
-            SELECT date, code, open, high, low, close, volume, amount, 
-                   adjustflag, turn, pctChg
+            SELECT 
+                [date],
+                [code],
+                [open],
+                [high],
+                [low],
+                [close],
+                [volume],
+                [amount],
+                [adjustflag],
+                [turn],
+                [pctChg]
             FROM kline_daily
-            WHERE code = ? AND date BETWEEN ? AND ?
-            ORDER BY date
+            WHERE [code] = %s AND [date] BETWEEN %s AND %s
+            ORDER BY [date]
             """
             
-            cursor = self.db.conn.execute(query, (code, start_date, end_date))
+            cursor = self.db.conn.cursor()
+            cursor.execute(query, (code, start_date, end_date))
+            
+            columns = [col[0] for col in cursor.description]
             rows = cursor.fetchall()
+            cursor.close()
             
             if rows:
-                columns = ['date', 'code', 'open', 'high', 'low', 'close', 
-                          'volume', 'amount', 'adjustflag', 'turn', 'pctChg']
                 df = pd.DataFrame(rows, columns=columns)
                 
                 # 转换数据类型
                 numeric_columns = ['open', 'high', 'low', 'close', 'volume', 
-                                 'amount', 'turn', 'pctChg']
+                                'amount', 'turn', 'pctChg']
                 for col in numeric_columns:
                     if col in df.columns:
                         df[col] = pd.to_numeric(df[col], errors='coerce')
@@ -481,11 +430,79 @@ class BaoStockDownloader:
         except Exception as e:
             logger.error(f"查询日K线数据失败: {str(e)}")
             return pd.DataFrame()
+        
+    def _backfill_temp_snapshots(self, code, start_date, end_date, frequency):
+        """批量补齐临时周线快照（直接从日线表生成，无循环）"""
+        if frequency != 'w' or self.db is None:
+            return
+        table_name = self.db.get_table_name(frequency)
+        cursor = None
+        try:
+            cursor = self.db.conn.cursor()
+            # 一次性插入所有缺失的临时周线（周一至周四）
+            sql = f"""
+            INSERT INTO {table_name}
+            ([date], [code], [open], [high], [low], [close], [volume], [amount], [adjustflag], [turn], [pctChg], [is_temporary], [update_time])
+            SELECT 
+                k.[date], k.[code],
+                k.[open], k.[high], k.[low], k.[close],
+                k.[volume], k.[amount], k.[adjustflag], k.[turn], k.[pctChg], 1, GETDATE()
+            FROM kline_daily k
+            LEFT JOIN {table_name} w ON k.[date] = w.[date] AND k.[code] = w.[code]
+            WHERE k.[code] = %s
+            AND k.[date] BETWEEN %s AND %s
+            AND DATEPART(WEEKDAY, k.[date]) IN (2,3,4,5)   -- 周一至周四
+            AND w.[date] IS NULL                            -- 只补不存在的
+            """
+            cursor.execute(sql, (code, start_date, end_date))
+            self.db.conn.commit()
+            rowcount = cursor.rowcount
+            if rowcount > 0:
+                logger.debug(f"批量补全 {code} 临时周线 {rowcount} 条")
+        except Exception as e:
+            logger.error(f"批量补全临时周线失败: {e}")
+            self.db.conn.rollback()
+        finally:
+            if cursor:
+                cursor.close()
+            
     
-    def _download_with_retry(self, code, fields, start_date, end_date, frequency):
-        """带重试机制的数据下载"""
+    def _download_with_retry(self, code, fields, start_date, end_date, frequency, is_WeeklyClose: bool = False, is_MonthlyClose: bool = False):
+        """带重试机制的数据下载 - 增强版"""
+        
+        # 如果下载周线和月线时，如果是非期末日，直接跳过下载，执行下载不到数据时的逻辑
+        skip_download = False
+        if start_date == end_date:
+            if frequency == 'w' and not is_WeeklyClose:
+                logger.info(f"非周末日: 跳过股票{code}的周线数据下载")
+                skip_download = True
+            elif frequency == 'm' and not is_MonthlyClose:
+                logger.info(f"非月末日: 跳过股票{code}的月线数据下载")
+                skip_download = True
+        
+        if skip_download:
+            if frequency in ['w', 'm']:
+                df = self._supplement_incomplete_cycle(
+                    code=code,
+                    frequency_df=pd.DataFrame(),
+                    end_date=end_date,
+                    frequency=frequency
+                )
+                # 补齐 start_date~end_date 范围内所有缺失的临时快照
+                if frequency == 'w':
+                    self._backfill_temp_snapshots(code, start_date, end_date, frequency)
+                return df
+            return pd.DataFrame()
+        
         for attempt in range(self.max_retry):
             try:
+                # 每次重试前检查登录状态
+                if not self.is_logged_in:
+                    logger.warning(f"检测到未登录状态，尝试重新登录 (尝试 {attempt+1}/{self.max_retry})")
+                    if not self.login():
+                        time.sleep(self.retry_delay)
+                        continue
+                
                 rs = bs.query_history_k_data_plus(
                     code=code,
                     fields=fields,
@@ -504,11 +521,11 @@ class BaoStockDownloader:
                         df = pd.DataFrame(data_list, columns=rs.fields)
                         # 转换数据类型
                         numeric_columns = ['open', 'high', 'low', 'close', 'preclose', 'volume', 
-                                         'amount', 'turn', 'pctChg']
+                                        'amount', 'turn', 'pctChg']
                         for col in numeric_columns:
                             if col in df.columns:
                                 df[col] = pd.to_numeric(df[col], errors='coerce')
-                        # 新增：如果是周K线或月K线，补充不完整周期的数据
+                        
                         if frequency in ['w', 'm']:
                             df = self._supplement_incomplete_cycle(
                                 code=code,
@@ -516,10 +533,13 @@ class BaoStockDownloader:
                                 end_date=end_date,
                                 frequency=frequency
                             )
+                            # 新增：补齐 start_date~end_date 范围内所有缺失的临时快照
+                            if frequency == 'w':
+                                self._backfill_temp_snapshots(code, start_date, end_date, frequency)
                         return df
+                    
                     else:
                         logger.warning(f"股票{code}在{start_date}到{end_date}期间无数据")
-                        # 新增：如果是周K线或月K线，尝试从日K线生成完整数据
                         if frequency in ['w', 'm']:
                             df = self._supplement_incomplete_cycle(
                                 code=code,
@@ -527,23 +547,47 @@ class BaoStockDownloader:
                                 end_date=end_date,
                                 frequency=frequency
                             )
+                            # 新增：补齐 start_date~end_date 范围内所有缺失的临时快照
+                            if frequency == 'w':
+                                self._backfill_temp_snapshots(code, start_date, end_date, frequency)
                             return df
                         return pd.DataFrame()
                 else:
+                    # 检查是否是"用户未登录"错误
+                    if "未登录" in rs.error_msg or "not logged" in rs.error_msg.lower():
+                        logger.warning(f"检测到登录失效: {rs.error_msg}，尝试重新登录")
+                        self.is_logged_in = False  # 重置登录状态
+                        if self.login():  # 重新登录
+                            # 登录成功后继续重试，不消耗重试次数
+                            attempt -= 1
+                            time.sleep(1)
+                            continue
+                    
                     logger.error(f"查询失败: {rs.error_msg}")
                     if attempt < self.max_retry - 1:
-                        time.sleep(self.retry_delay)
+                        time.sleep(self.retry_delay * (attempt + 1))
                         continue
                     return pd.DataFrame()
                     
             except Exception as e:
                 logger.error(f"下载异常(尝试{attempt+1}/{self.max_retry}): {str(e)}")
+                # 检查是否是连接相关的异常
+                if "Connection" in str(e) or "socket" in str(e).lower() or "网络" in str(e):
+                    logger.warning("检测到网络连接问题，尝试重新登录")
+                    self.is_logged_in = False
+                    if self.login():
+                        attempt -= 1  # 不消耗重试次数
+                        time.sleep(1)
+                        continue
+                
                 if attempt < self.max_retry - 1:
-                    time.sleep(self.retry_delay)
+                    time.sleep(self.retry_delay * (attempt + 1))
                     continue
                 return pd.DataFrame()
     
-    def download_kline(self, code, end_date, frequency='d', mode='initial', latest_date=None):
+    # 在 src/data/data_downloader.py 中，找到 download_kline 方法，替换为以下内容：
+
+    def download_kline(self, code, end_date, frequency='d', mode='initial', latest_date=None, start_date=None, is_WeeklyClose: bool = False, is_MonthlyClose: bool = False):
         """
         下载K线数据
         
@@ -553,49 +597,59 @@ class BaoStockDownloader:
             frequency: 频率 (d, w, m, 5, 15, 30, 60)
             mode: 下载模式 ('initial' 或 'incremental')
             latest_date: 最新日期（增量下载时使用）
+            start_date: 手动指定的开始日期（优先级最高，若提供则忽略 mode 和 latest_date）
         """
         if not self.login():
             return pd.DataFrame()
         
+        # 添加调试日志
+        logger.info(f"DEBUG - {code}: latest_date={latest_date}, end_date={end_date}, start_date={start_date}")
+        
         try:
             fields = self._get_fields_by_frequency(frequency)
             
-            if mode == 'initial':
-                # 初期下载：下载指定条数的数据
-                start_date = self._get_start_date(end_date, frequency)
-                logger.debug(f"初期下载 {code} {frequency} 数据: {start_date} 到 {end_date}")
-            elif mode == 'incremental':
-                # 增量下载：从最新日期开始
-                if latest_date:
-                    # 确保最新日期的下一天开始下载
-                    try:
-                        latest_dt = datetime.strptime(latest_date, '%Y-%m-%d')
-                        start_date = (latest_dt + timedelta(days=1)).strftime('%Y-%m-%d')
-                        logger.debug(f"增量下载 {code} {frequency} 数据: {start_date} 到 {end_date}")
-                    except ValueError:
-                        # 如果日期格式不正确，按初期下载处理
-                        start_date = self._get_start_date(end_date, frequency)
-                        logger.warning(f"最新日期格式错误，按初期下载处理: {latest_date}")
-                else:
-                    # 如果没有最新日期，按初期下载处理
-                    start_date = self._get_start_date(end_date, frequency)
-                    logger.debug(f"增量下载（无历史数据） {code} {frequency} 数据: {start_date} 到 {end_date}")
+            # 决定实际的开始日期
+            actual_start_date = None
+            
+            if start_date is not None:
+                # 用户明确指定了开始日期，直接使用
+                actual_start_date = start_date
+                logger.debug(f"使用手动指定的开始日期: {actual_start_date}")
             else:
-                logger.error(f"未知下载模式: {mode}")
-                return pd.DataFrame()
+                # 未指定开始日期，根据 mode 和 latest_date 计算
+                if mode == 'initial':
+                    actual_start_date = self._get_start_date(end_date, frequency)
+                    logger.debug(f"初期下载 {code} {frequency} 数据: {actual_start_date} 到 {end_date}")
+                elif mode == 'incremental':
+                    if latest_date:
+                        try:
+                            latest_dt = datetime.strptime(latest_date, '%Y-%m-%d')
+                            actual_start_date = (latest_dt + timedelta(days=1)).strftime('%Y-%m-%d')
+                            logger.debug(f"增量下载 {code} {frequency} 数据: {actual_start_date} 到 {end_date}")
+                        except ValueError:
+                            # 如果日期格式不正确，按初期下载处理
+                            actual_start_date = self._get_start_date(end_date, frequency)
+                            logger.warning(f"最新日期格式错误，按初期下载处理: {latest_date}")
+                    else:
+                        # 如果没有最新日期，按初期下载处理
+                        actual_start_date = self._get_start_date(end_date, frequency)
+                        logger.debug(f"增量下载（无历史数据） {code} {frequency} 数据: {actual_start_date} 到 {end_date}")
+                else:
+                    logger.error(f"未知下载模式: {mode}")
+                    return pd.DataFrame()
             
             # 确保开始日期不晚于结束日期
             try:
-                start_dt = datetime.strptime(start_date, '%Y-%m-%d')
+                start_dt = datetime.strptime(actual_start_date, '%Y-%m-%d')
                 end_dt = datetime.strptime(end_date, '%Y-%m-%d')
                 if start_dt > end_dt:
-                    logger.warning(f"开始日期{start_date}晚于结束日期{end_date}，无数据下载")
+                    logger.warning(f"开始日期{actual_start_date}晚于结束日期{end_date}，无数据下载")
                     return pd.DataFrame()
             except ValueError as e:
                 logger.error(f"日期格式错误: {e}")
                 return pd.DataFrame()
             
-            df = self._download_with_retry(code, fields, start_date, end_date, frequency)
+            df = self._download_with_retry(code, fields, actual_start_date, end_date, frequency, is_WeeklyClose, is_MonthlyClose)
             
             if not df.empty:
                 logger.debug(f"成功下载 {code} {frequency} 数据 {len(df)} 条")
@@ -629,7 +683,33 @@ class BaoStockDownloader:
                 stock_list.append(rs.get_row_data())
             
             stock_df = pd.DataFrame(stock_list, columns=rs.fields)
-            stock_df = stock_df[stock_df['status'] == '1']  # 只获取正常上市的股票
+            # ========== 只在下载日线时更新股票基本信息表 ==========
+            if frequency == 'd' and db is not None:
+                logger.info("正在更新股票基本信息表...")
+                
+                # 复制一份数据用于保存
+                stock_basic_df = stock_df.copy()
+                
+                # 转换状态字段（Baostock返回的是字符串'1'/'0'）
+                stock_basic_df['status'] = stock_basic_df['status'].apply(lambda x: 1 if x == '1' else 0)
+                
+                # 保存到数据库
+                save_success = db.save_stock_basic(stock_basic_df)
+                if save_success:
+                    logger.info(f"股票基本信息表更新成功，共{len(stock_basic_df)}条记录")
+                else:
+                    logger.warning("股票基本信息表更新失败，继续下载流程")
+            # ===================================================
+            
+            # 过滤条件：
+            # 1. status = '1' (正常上市)
+            # 2. type 不是 4 (债券) 也不是 5 (ETF/基金)
+            # 根据BaoStock文档：
+            # type=1 股票, type=2 指数, type=3 可转债, type=4 债券, type=5 基金, type=6 其他
+            stock_df = stock_df[(stock_df['status'] == '1') & 
+                            (~stock_df['type'].isin(['3', '4', '5', '6']))]  # 排除债券和ETF
+            
+            logger.info(f"获取到 {len(stock_df)} 只股票（已排除债券和ETF）")
             
             logger.info(f"开始下载所有股票({len(stock_df)})的{frequency}数据，模式：{mode}")
             
@@ -691,7 +771,7 @@ class BaoStockDownloader:
                         })
                         
                         # 避免请求过于频繁
-                        time.sleep(0.1)
+                        # time.sleep(0.1)
                         
                     except Exception as e:
                         fail_count += 1
