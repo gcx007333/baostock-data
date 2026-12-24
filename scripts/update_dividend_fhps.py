@@ -164,30 +164,30 @@ def get_existing_report_dates():
 existing_dates = get_existing_report_dates()
 logging.info(f"📅 数据库中已有 {len(existing_dates)} 个报告期")
 
-# ========== 6. 生成需要获取的报告期 ==========
 def generate_report_dates():
-    """
-    获取最近的报告期：上一年年报 + 今年半年报 + 今年三季报
-    根据当前月份动态决定哪些报告期已经存在
-    """
-    current_year = datetime.now().year
-    current_month = datetime.now().month
+    today = datetime.now().date()
+    y = today.year
 
-    dates_to_fetch = []
+    candidates = []
+    for year in range(y, y - 3, -1):
+        if today >= datetime(year + 1, 4, 30).date():
+            candidates.append(f"{year}1231")
+        if today >= datetime(year, 10, 31).date():
+            candidates.append(f"{year}0930")
+        if today >= datetime(year, 8, 31).date():
+            candidates.append(f"{year}0630")
+        if today >= datetime(year, 4, 30).date():
+            candidates.append(f"{year}0331")
 
-    # 1. 上一年年报（通常1月~4月披露，始终尝试获取以更新实施进度）
-    last_year = current_year - 1
-    dates_to_fetch.append(f"{last_year}1231")
+    candidates.sort(reverse=True)
+    dates = candidates[:3]
 
-    # 2. 今年半年报（7月~8月披露，10月~11月仍在密集实施）
-    if current_month >= 7:
-        dates_to_fetch.append(f"{current_year}0630")
+    # 补上一年年报，保证实施进度更新
+    last_year_annual = f"{y - 1}1231"
+    if last_year_annual not in dates:
+        dates.append(last_year_annual)
 
-    # 3. 今年三季报（10月开始披露，10月底为高峰期）
-    if current_month >= 10:
-        dates_to_fetch.append(f"{current_year}0930")
-
-    return dates_to_fetch
+    return dates
 
 dates_to_fetch = generate_report_dates()
 logging.info(f"📅 需要获取的报告期: {len(dates_to_fetch)} 个")
